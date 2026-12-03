@@ -32,7 +32,7 @@ RUN apt-get update \
     && chown -R shorekeeper:shorekeeper /opt/shorekeeper
 
 WORKDIR /opt/shorekeeper
-COPY --from=builder --chown=shorekeeper:shorekeeper /workspace/target/release/app /usr/local/bin/shorekeeper
+COPY --from=builder --chown=shorekeeper:shorekeeper /workspace/target/release/shorekeeper /usr/local/bin/shorekeeper
 COPY --chown=shorekeeper:shorekeeper web-public/ /opt/shorekeeper/web-public/
 
 USER shorekeeper:shorekeeper
