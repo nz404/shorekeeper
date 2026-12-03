@@ -1,0 +1,10 @@
+[package]
+name = "sk-config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dotenvy = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS monitor_servers (
+    alias VARCHAR(100) PRIMARY KEY
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

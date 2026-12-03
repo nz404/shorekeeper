@@ -1,11 +1,33 @@
+# Rust build output
+/target/
+
+# Local environment and secrets
 .env
 .env.*
 !.env.example
-dist/
-logs/
-node_modules/
-backups/
-temp/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime data and backups
+/backups/
+*.db
+*.sqlite
+*.sqlite3
 *.log
-*.tsbuildinfo
-*.docx
+
+# Local frontend/build output
+/dist/
+/node_modules/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.swp

@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS telegram_authorized_users (
+    user_id VARCHAR(32) PRIMARY KEY,
+    added_by VARCHAR(32) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

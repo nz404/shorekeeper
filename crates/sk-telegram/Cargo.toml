@@ -1,0 +1,22 @@
+[package]
+name = "sk-telegram"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sk-config = { workspace = true }
+sk-db = { workspace = true }
+sqlx = { workspace = true }
+sk-ai = { workspace = true }
+sk-infra = { workspace = true }
+sk-jobs = { workspace = true }
+teloxide = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+chrono-tz = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+regex = { workspace = true }

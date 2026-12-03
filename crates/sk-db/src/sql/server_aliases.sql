@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS server_aliases (
+    alias VARCHAR(100) PRIMARY KEY,
+    host VARCHAR(255) NOT NULL,
+    port INT NOT NULL DEFAULT 22,
+    username VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

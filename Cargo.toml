@@ -1,0 +1,78 @@
+[workspace]
+members = [
+    "crates/sk-config",
+    "crates/sk-db",
+    "crates/sk-ai",
+    "crates/sk-infra",
+    "crates/sk-charts",
+    "crates/sk-jobs",
+    "crates/sk-telegram",
+    "crates/sk-web",
+    "crates/app",
+]
+resolver = "2"
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "ISC"
+
+[workspace.dependencies]
+# Internal workspace crates
+sk-config = { path = "crates/sk-config" }
+sk-db = { path = "crates/sk-db" }
+sk-ai = { path = "crates/sk-ai" }
+sk-infra = { path = "crates/sk-infra" }
+sk-jobs = { path = "crates/sk-jobs" }
+sk-telegram = { path = "crates/sk-telegram" }
+sk-web = { path = "crates/sk-web" }
+
+# Async runtime & concurrency
+tokio = { version = "1.43", features = ["full"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+futures-util = "0.3"
+
+# Web server & HTTP client
+axum = { version = "0.8", features = ["ws"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "fs", "set-header"] }
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+
+# Telegram framework
+teloxide = { version = "0.13", features = ["macros"] }
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "mysql", "chrono"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Time & Date
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+
+# Error handling & Logging
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Graphics
+plotters = { version = "0.3", default-features = false, features = ["bitmap_backend", "line_series", "area_series", "ab_glyph"] }
+
+# SSH client (libssh2). Butuh libssl-dev + pkg-config saat build.
+ssh2 = "0.9"
+
+# Cryptography & Security
+aes-gcm = "0.10"
+subtle = "2.6"
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+
+# Utilities
+uuid = { version = "1.13", features = ["v4", "serde"] }
+regex = "1.11"
+dotenvy = "0.15"

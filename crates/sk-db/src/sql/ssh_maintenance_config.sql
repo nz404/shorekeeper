@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS ssh_maintenance_config (
+    id TINYINT PRIMARY KEY,
+    enabled TINYINT NOT NULL DEFAULT 0,
+    selected_aliases TEXT NOT NULL,
+    interval_days INT NOT NULL DEFAULT 7,
+    last_run_at DATETIME DEFAULT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

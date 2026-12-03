@@ -1,0 +1,30 @@
+[package]
+name = "sk-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sk-config = { workspace = true }
+sk-db = { workspace = true }
+sqlx = { workspace = true }
+sk-ai = { workspace = true }
+sk-infra = { workspace = true }
+sk-jobs = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tokio = { workspace = true }
+futures-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+chrono-tz = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+subtle = { workspace = true }
+rand = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+regex = { workspace = true }
+reqwest = { workspace = true }

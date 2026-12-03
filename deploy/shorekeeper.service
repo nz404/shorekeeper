@@ -1,0 +1,24 @@
+[Unit]
+Description=Shorekeeper Homelab AI Assistant (Rust)
+After=network.target mariadb.service mysql.service
+
+[Service]
+Type=simple
+User=shorekeeper
+Group=shorekeeper
+WorkingDirectory=/opt/shorekeeper
+ExecStart=/opt/shorekeeper/shorekeeper
+EnvironmentFile=/opt/shorekeeper/.env
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/shorekeeper/backups
+
+[Install]
+WantedBy=multi-user.target

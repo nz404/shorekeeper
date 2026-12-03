@@ -1,0 +1,3 @@
+LiberationSans-Regular.ttf adalah Liberation Fonts (c) Red Hat, Inc., dilisensikan di bawah
+SIL Open Font License 1.1 (https://openfontlicense.org). Boleh dibundel dan didistribusikan ulang
+selama berkas lisensi ini disertakan dan font tidak dijual terpisah.

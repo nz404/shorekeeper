@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS ssh_host_keys (
+    host VARCHAR(255) NOT NULL,
+    port INT NOT NULL DEFAULT 22,
+    fingerprint VARCHAR(128) NOT NULL,
+    first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (host, port)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

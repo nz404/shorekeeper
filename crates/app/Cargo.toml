@@ -1,0 +1,25 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "shorekeeper"
+path = "src/main.rs"
+
+[dependencies]
+sk-config = { workspace = true }
+sk-db = { workspace = true }
+sk-ai = { workspace = true }
+sk-infra = { workspace = true }
+sk-jobs = { workspace = true }
+sk-telegram = { workspace = true }
+sk-web = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+teloxide = { workspace = true }
+chrono-tz = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }

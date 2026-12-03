@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS mikrotik_devices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    alias VARCHAR(100) UNIQUE NOT NULL,
+    host VARCHAR(255) NOT NULL,
+    port INT NOT NULL DEFAULT 22,
+    username VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    last_cpu INT DEFAULT 0,
+    last_uptime VARCHAR(100) DEFAULT '-',
+    status ENUM('up', 'down', 'unknown') DEFAULT 'unknown',
+    last_check TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
