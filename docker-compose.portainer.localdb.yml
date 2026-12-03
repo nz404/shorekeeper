@@ -1,0 +1,91 @@
+# Portainer: Stacks -> Add stack -> Web editor, lalu tempel file ini dan isi Environment variables.
+# Stack mandiri dengan MariaDB lokal. Wajib: TELEGRAM_TOKEN, MY_CHAT_ID, DB_PASSWORD.
+# DB_USER default shorekeeper; DB_NAME default shorekeeper_db; WEB_PASSWORD sangat disarankan.
+# Update image: pilih "Re-pull image and redeploy".
+# Jika package GHCR Private, tambahkan registry ghcr.io di Portainer dengan PAT scope read:packages.
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-shorekeeper_db}
+      MARIADB_USER: ${DB_USER:-shorekeeper}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  shorekeeper:
+    image: ghcr.io/nz404/shorekeeper:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}
+      MY_CHAT_ID: ${MY_CHAT_ID}
+      TELEGRAM_ADMIN_USER_IDS: ${TELEGRAM_ADMIN_USER_IDS:-}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      TELEGRAM_ALERT_CHAT_IDS: ${TELEGRAM_ALERT_CHAT_IDS:-}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-shorekeeper}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-shorekeeper_db}
+      WEB_PORT: ${WEB_PORT:-3000}
+      WEB_ADMIN_USER: ${WEB_ADMIN_USER:-admin}
+      WEB_PASSWORD: ${WEB_PASSWORD:-}
+      WEB_TRUST_PROXY: ${WEB_TRUST_PROXY:-false}
+      AI_PROVIDER: ${AI_PROVIDER:-groq}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-llama-3.3-70b-versatile}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      ENABLE_SNMP_MONITOR: ${ENABLE_SNMP_MONITOR:-true}
+      MONITOR_CPU_THRESHOLD: ${MONITOR_CPU_THRESHOLD:-80}
+      MONITOR_RAM_THRESHOLD: ${MONITOR_RAM_THRESHOLD:-85}
+      MONITOR_DISK_THRESHOLD: ${MONITOR_DISK_THRESHOLD:-90}
+      MONITOR_INTERVAL_MS: ${MONITOR_INTERVAL_MS:-300000}
+      SSH_CMD_TIMEOUT_MS: ${SSH_CMD_TIMEOUT_MS:-30000}
+      SSH_LONG_TIMEOUT_MS: ${SSH_LONG_TIMEOUT_MS:-600000}
+      SSH_SESSION_TIMEOUT_MS: ${SSH_SESSION_TIMEOUT_MS:-300000}
+      SK_MASTER_KEY: ${SK_MASTER_KEY:-}
+      PROXMOX_TLS_INSECURE: ${PROXMOX_TLS_INSECURE:-true}
+      PROXMOX_CA_FILE: ${PROXMOX_CA_FILE:-}
+      SYSTEM_CA_BUNDLE: ${SYSTEM_CA_BUNDLE:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-EXAVITQu4vr4xnSDxMaL}
+      TIMEZONE: ${TIMEZONE:-Asia/Jakarta}
+      ADMIN_NAME: ${ADMIN_NAME:-Irvan}
+      TZ: ${TIMEZONE:-Asia/Jakarta}
+    ports:
+      - "${WEB_PORT:-3000}:${WEB_PORT:-3000}"
+    cap_add:
+      - NET_RAW
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backups:/opt/shorekeeper/backups
+
+# Nginx Proxy Manager default: forward to the Docker host IP on port 3000.
+# For a shared NPM Docker network, remove the ports mapping above and uncomment:
+#    networks:
+#      - default
+#      - npm
+#
+#networks:
+#  default: {}
+#  npm:
+#    external: true
+#    name: ${NPM_NETWORK:-npm_default}
+
+volumes:
+  db_data:
+    name: shorekeeper_db_data
+  backups:
+    name: shorekeeper_backups
