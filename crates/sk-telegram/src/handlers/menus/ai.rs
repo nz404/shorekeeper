@@ -64,7 +64,10 @@ pub(super) async fn handle_text_command(
     command: &str,
     user_id: &str,
 ) -> ResponseResult<bool> {
-    if !matches!(command, "/ai_model" | "/ai_key" | "/ai_provider") {
+    if !matches!(
+        command,
+        "/ai-model" | "/ai-key" | "/ai-provider" | "/ai_model" | "/ai_key" | "/ai_provider"
+    ) {
         return Ok(false);
     }
     let rest = trimmed
@@ -108,6 +111,12 @@ async fn ai_command(
     rest: &str,
     user_id: &str,
 ) -> ResponseResult<()> {
+    let command = match command {
+        "/ai-model" => "/ai_model",
+        "/ai-key" => "/ai_key",
+        "/ai-provider" => "/ai_provider",
+        other => other,
+    };
     // /ai_key berisi rahasia: hapus pesannya sebelum hal lain.
     if command == "/ai_key" {
         let _ = bot.delete_message(msg.chat.id, msg.id).await;

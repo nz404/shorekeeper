@@ -1,3 +1,47 @@
+## Breaking/renamed
+
+### Renamed commands
+
+New English command names retain compatibility with the old names:
+
+| New command | Still-working alias |
+|---|---|
+| `/status` | `/monitor`, `/cek server`, `monitor` |
+| `/schedule` | `/jadwal` |
+| `/maintenance-set` | `/maint_set` |
+| `/ping-target` | `/ping_add` |
+| `/ssh-add` | `/ssh_add` |
+| `/note-find` | `/note_find` |
+| `/ai-provider` | `/ai_provider` |
+| `/ai-model` | `/ai_model` |
+| `/ai-key` | `/ai_key` |
+
+### Renamed Docker files
+
+The Docker entry points now use:
+
+- `compose.yaml` for an external database and GHCR image
+- `compose.bundled-db.yaml` for Shorekeeper plus MariaDB
+- `compose.build.yaml` for optional source builds
+- `.github/workflows/docker-publish.yaml`
+- `docs/docker.md`
+- `docs/architecture.md`
+- `contrib/systemd/shorekeeper.service`
+
+Portainer Repository-mode stacks must be re-pointed to the new compose path or have the new file contents pasted into the Web editor.
+
+### Unchanged
+
+- Environment variable names and defaults
+- Database engine and schema compatibility
+- REST API and WebSocket API
+- Docker image `ghcr.io/nz404/shorekeeper`
+- Named volumes `shorekeeper_backups` and `shorekeeper_db_data`
+
+### AI persona review
+
+The AI persona implementation was not changed. It remains the existing Indonesian-language SK/Shorekeeper persona and is explicitly flagged for review before any persona or voice terminology is renamed.
+
 # Perubahan perbaikan (review statis, BELUM dikompilasi)
 
 Perbaikan dibuat tanpa toolchain Rust. Jalankan `cargo check --workspace` dan kirim error-nya jika ada.
@@ -33,7 +77,7 @@ Perbaikan dibuat tanpa toolchain Rust. Jalankan `cargo check --workspace` dan ki
 ## Dependensi baru (build/runtime)
 - Build: `libssl-dev` dan `pkg-config` (untuk crate `ssh2`).
 - Runtime: `snmpget` (paket `snmp`) untuk SNMP, `ping` (iputils-ping) untuk Ping Monitor.
-- `deploy/shorekeeper.service`: pastikan `/opt/shorekeeper/backups` ada (ReadWritePaths) dan
+- `contrib/systemd/shorekeeper.service`: pastikan `/opt/shorekeeper/backups` ada (ReadWritePaths) dan
   folder `web-public/` tersedia di WorkingDirectory.
 
 ## Menu Telegram (tahap 6)

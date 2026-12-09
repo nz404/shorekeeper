@@ -85,7 +85,7 @@ pub(super) async fn handle_text_command(
     command: &str,
     user_id: &str,
 ) -> ResponseResult<bool> {
-    if command == "/ping_add" {
+    if matches!(command, "/ping-target" | "/ping_add") {
         ping_add(bot, msg, state, trimmed, user_id).await?;
         Ok(true)
     } else {

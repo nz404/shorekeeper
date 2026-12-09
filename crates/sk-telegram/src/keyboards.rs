@@ -3,8 +3,8 @@ use teloxide::types::{InlineKeyboardButton, InlineKeyboardMarkup};
 pub fn help_menu() -> InlineKeyboardMarkup {
     InlineKeyboardMarkup::new(vec![
         vec![
-            InlineKeyboardButton::callback("🖥️ Monitor Server", "menu_monitor"),
-            InlineKeyboardButton::callback("📡 Ping Target", "menu_ping"),
+            InlineKeyboardButton::callback("🖥️ Server Monitor", "menu_monitor"),
+            InlineKeyboardButton::callback("📡 Ping Targets", "menu_ping"),
         ],
         vec![
             InlineKeyboardButton::callback("🐳 Docker", "menu_docker"),
@@ -12,14 +12,14 @@ pub fn help_menu() -> InlineKeyboardMarkup {
         ],
         vec![
             InlineKeyboardButton::callback("🔌 SNMP / MikroTik", "menu_snmp"),
-            InlineKeyboardButton::callback("🔑 Alias SSH", "menu_ssh"),
+            InlineKeyboardButton::callback("🔑 SSH Aliases", "menu_ssh"),
         ],
         vec![
             InlineKeyboardButton::callback("⏰ Reminder", "menu_reminder"),
             InlineKeyboardButton::callback("📝 Notes", "menu_notes"),
         ],
         vec![
-            InlineKeyboardButton::callback("📋 Jadwal Laporan", "menu_report"),
+            InlineKeyboardButton::callback("📋 Report Schedule", "menu_report"),
             InlineKeyboardButton::callback("🤖 AI Config", "menu_ai"),
         ],
         vec![
@@ -31,7 +31,7 @@ pub fn help_menu() -> InlineKeyboardMarkup {
 
 pub fn back_button() -> InlineKeyboardMarkup {
     InlineKeyboardMarkup::new(vec![vec![InlineKeyboardButton::callback(
-        "⬅️ Kembali",
+        "⬅️ Back",
         "back_to_help",
     )]])
 }
