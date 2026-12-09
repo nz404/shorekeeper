@@ -114,7 +114,7 @@ pub(super) async fn handle_text_command(
             };
             Ok(true)
         }
-        "/note_find" => {
+        "/note-find" | "/note_find" => {
             if rest.is_empty() {
                 bot.send_message(msg.chat.id, "Format: /note_find <kata kunci>")
                     .await?;

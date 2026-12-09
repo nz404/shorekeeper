@@ -72,7 +72,7 @@ pub(super) async fn handle_text_command(
     command: &str,
     user_id: &str,
 ) -> ResponseResult<bool> {
-    if command != "/jadwal" {
+    if !matches!(command, "/schedule" | "/jadwal") {
         return Ok(false);
     }
 

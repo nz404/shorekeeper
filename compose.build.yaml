@@ -1,0 +1,13 @@
+# Optional build override: builds Shorekeeper from this repository instead of pulling GHCR.
+# Use with compose.yaml or compose.bundled-db.yaml.
+# Docker Compose: docker compose -f compose.yaml -f compose.build.yaml up -d --build
+# Docker Compose with MariaDB: docker compose -f compose.bundled-db.yaml -f compose.build.yaml up -d --build
+# Portainer: create/edit the selected complete stack, add this file only as a source-build override;
+# Portainer cannot merge compose files, so use compose.bundled-db.yaml for the complete bundled deployment.
+# Required variables: inherited from the selected complete Compose file; none are added here.
+
+services:
+  shorekeeper:
+    build:
+      context: .
+      dockerfile: Dockerfile

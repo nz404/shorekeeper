@@ -1,21 +1,45 @@
-# Portainer: Stacks -> Add stack -> Web editor, lalu tempel file ini dan isi Environment variables.
-# Stack ini memakai database eksternal. Wajib: TELEGRAM_TOKEN, MY_CHAT_ID, DB_HOST, DB_USER, DB_PASSWORD.
-# DB_PORT default 3306; DB_NAME default shorekeeper_db; WEB_PASSWORD sangat disarankan.
-# Update image: pilih "Re-pull image and redeploy".
-# Jika package GHCR Private, tambahkan registry ghcr.io di Portainer dengan PAT scope read:packages.
+# Bundled-database Compose file: runs Shorekeeper and MariaDB in one standalone file.
+# Use for Docker Compose or Portainer when no separate database server is available.
+# Docker Compose: docker compose -f compose.bundled-db.yaml up -d
+# Portainer: Stacks > Add stack > Web editor; paste this file, enter the required variables below,
+# and deploy.
+# Required variables: TELEGRAM_TOKEN, MY_CHAT_ID, DB_PASSWORD.
+# Optional defaults: DB_USER=shorekeeper, DB_NAME=shorekeeper_db, WEB_PASSWORD=, IMAGE_TAG=latest.
+name: shorekeeper
+
 services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-shorekeeper_db}
+      MARIADB_USER: ${DB_USER:-shorekeeper}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
   shorekeeper:
     image: ghcr.io/nz404/shorekeeper:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}
       MY_CHAT_ID: ${MY_CHAT_ID}
       TELEGRAM_ADMIN_USER_IDS: ${TELEGRAM_ADMIN_USER_IDS:-}
       TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
       TELEGRAM_ALERT_CHAT_IDS: ${TELEGRAM_ALERT_CHAT_IDS:-}
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_USER: ${DB_USER}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-shorekeeper}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME:-shorekeeper_db}
       WEB_PORT: ${WEB_PORT:-3000}
@@ -48,7 +72,6 @@ services:
     cap_add:
       - NET_RAW
     extra_hosts:
-      # Use host.docker.internal for a database on this Docker host; use IP/hostname for another server.
       - "host.docker.internal:host-gateway"
     volumes:
       - backups:/opt/shorekeeper/backups
@@ -66,5 +89,7 @@ services:
 #    name: ${NPM_NETWORK:-npm_default}
 
 volumes:
+  db_data:
+    name: shorekeeper_db_data
   backups:
     name: shorekeeper_backups

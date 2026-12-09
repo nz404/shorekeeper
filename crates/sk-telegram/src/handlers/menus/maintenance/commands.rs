@@ -13,7 +13,7 @@ pub async fn handle_text_command(
     command: &str,
     user_id: &str,
 ) -> ResponseResult<bool> {
-    if command != "/maint_set" {
+    if !matches!(command, "/maintenance-set" | "/maint_set") {
         return Ok(false);
     }
     let rest = trimmed

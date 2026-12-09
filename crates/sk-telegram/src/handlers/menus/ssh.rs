@@ -86,7 +86,7 @@ pub(super) async fn handle_text_command(
     command: &str,
     user_id: &str,
 ) -> ResponseResult<bool> {
-    if command == "/ssh_add" {
+    if matches!(command, "/ssh-add" | "/ssh_add") {
         ssh_add(bot, msg, state, trimmed, user_id).await?;
         Ok(true)
     } else {

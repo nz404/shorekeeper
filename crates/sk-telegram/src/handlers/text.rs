@@ -49,7 +49,12 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
         return Ok(());
     }
 
-    if lower == "/monitor" || lower == "cek server" || lower == "monitor" {
+    if lower == "/status"
+        || lower == "/monitor"
+        || lower == "check servers"
+        || lower == "cek server"
+        || lower == "monitor"
+    {
         let _ = bot
             .send_message(msg.chat.id, "🔍 Mengecek semua server...")
             .await;
