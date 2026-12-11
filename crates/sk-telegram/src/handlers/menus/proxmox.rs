@@ -23,15 +23,14 @@ pub(super) async fn handle_callback(
     }
     let _ = bot
         .answer_callback_query(qid)
-        .text("🖥 Mengambil data Proxmox...")
+        .text("INFO: Mengambil data Proxmox...")
         .await;
     show_proxmox_menu(bot, chat_id, message_id, state).await;
     true
 }
 
 async fn show_proxmox_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state: &BotState) {
-    let markup =
-        InlineKeyboardMarkup::new(vec![vec![btn("🔄 Refresh", "menu_proxmox")], back_row()]);
+    let markup = InlineKeyboardMarkup::new(vec![vec![btn("Refresh", "menu_proxmox")], back_row()]);
 
     let clusters: Vec<sk_infra::proxmox::PveCluster> =
         sk_db::repo::proxmox::get_all_clusters(&state.pool)
@@ -46,7 +45,7 @@ async fn show_proxmox_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, st
             bot,
             chat_id,
             message_id,
-            "🖥 Proxmox\n\nBelum ada cluster. Tambahkan lewat dashboard web (menu Proxmox).",
+            "Proxmox\n\nBelum ada cluster. Tambahkan lewat dashboard web (menu Proxmox).",
             None,
             Some(markup),
         )
@@ -62,7 +61,7 @@ async fn show_proxmox_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, st
                     bot,
                     chat_id,
                     message_id,
-                    &limit(&format!("🖥 Proxmox\n\n❌ {e}")),
+                    &limit(&format!("Proxmox\n\nError: {e}")),
                     None,
                     Some(markup),
                 )
@@ -81,7 +80,7 @@ async fn show_proxmox_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, st
         .count();
 
     let mut text = format!(
-        "🖥 Proxmox — {} VM/CT ({} berjalan, {} berhenti)\n\n",
+        "Proxmox — {} VM/CT ({} berjalan, {} berhenti)\n\n",
         guests.len(),
         running,
         guests.len() - running
@@ -89,17 +88,17 @@ async fn show_proxmox_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, st
     let mut last_cluster = String::new();
     for r in guests.iter().take(40) {
         if r.cluster_name != last_cluster {
-            text.push_str(&format!("▸ {}\n", r.cluster_name));
+            text.push_str(&format!("- {}\n", r.cluster_name));
             last_cluster = r.cluster_name.clone();
         }
-        let icon = if r.status.as_deref() == Some("running") {
-            "🟢"
+        let status = if r.status.as_deref() == Some("running") {
+            "UP"
         } else {
-            "🔴"
+            "DOWN"
         };
         text.push_str(&format!(
-            "{} {} {} {} ({})\n",
-            icon,
+            "{} {} {} {} — {}\n",
+            status,
             r.r#type.as_deref().unwrap_or("?"),
             r.vmid
                 .map(|v| v.to_string())

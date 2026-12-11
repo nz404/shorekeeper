@@ -34,7 +34,7 @@ pub(super) async fn handle_callback(
     {
         let _ = bot
             .answer_callback_query(qid)
-            .text("🐳 Mengambil daftar container...")
+            .text("INFO: Mengambil daftar container...")
             .await;
         show_docker_containers(bot, chat_id, message_id, state, idx).await;
         return true;
@@ -60,7 +60,7 @@ pub(super) async fn handle_callback(
             }
             let _ = bot
                 .answer_callback_query(qid)
-                .text("⏳ Menjalankan aksi...")
+                .text("INFO: Menjalankan aksi...")
                 .await;
             let text = match server_by_index(state, idx).await {
                 Some((alias, config)) => {
@@ -73,20 +73,17 @@ pub(super) async fn handle_callback(
                     .await
                     {
                         Ok(output) => format!(
-                            "✅ {action} {container_id} di {alias}\n\n{}",
+                            "OK: {action} {container_id} di {alias}\n\n{}",
                             short(output.trim(), 500)
                         ),
-                        Err(error) => format!("❌ Gagal {action} {container_id}: {error}"),
+                        Err(error) => format!("Failed: {action} {container_id}: {error}"),
                     }
                 }
-                None => "❌ Server tidak ditemukan.".to_string(),
+                None => "Error: Server tidak ditemukan.".to_string(),
             };
             let markup = InlineKeyboardMarkup::new(vec![vec![
-                btn(
-                    "⬅️ Container",
-                    format!("dk_c_{idx}_{cid}", cid = container_id),
-                ),
-                btn("📋 Daftar", format!("dk_srv_{idx}")),
+                btn("Back", format!("dk_c_{idx}_{cid}", cid = container_id)),
+                btn("Back", format!("dk_srv_{idx}")),
             ]]);
             safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;
             return true;
@@ -99,7 +96,7 @@ pub(super) async fn handle_callback(
         {
             let _ = bot
                 .answer_callback_query(qid)
-                .text("📋 Mengambil log...")
+                .text("INFO: Mengambil log...")
                 .await;
             let text = match server_by_index(state, idx).await {
                 Some((alias, config)) => {
@@ -117,15 +114,15 @@ pub(super) async fn handle_callback(
                             } else {
                                 logs.as_str()
                             };
-                            format!("📋 Log {container_id} @ {alias}\n\n{tail}")
+                            format!("Logs for {container_id} @ {alias}\n\n{tail}")
                         }
-                        Err(error) => format!("❌ Gagal mengambil log: {error}"),
+                        Err(error) => format!("Failed: Gagal mengambil log: {error}"),
                     }
                 }
-                None => "❌ Server tidak ditemukan.".to_string(),
+                None => "Error: Server tidak ditemukan.".to_string(),
             };
             let markup = InlineKeyboardMarkup::new(vec![vec![btn(
-                "⬅️ Container",
+                "Back",
                 format!("dk_c_{idx}_{cid}", cid = container_id),
             )]]);
             safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;

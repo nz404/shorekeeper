@@ -32,7 +32,7 @@ pub(super) async fn handle_callback(
                 bot,
                 chat_id,
                 message_id,
-                "⛔ Hanya admin yang boleh menghapus alias SSH.",
+                "Error: Hanya admin yang boleh menghapus alias SSH.",
                 None,
                 Some(InlineKeyboardMarkup::new(vec![back_row()])),
             )
@@ -40,8 +40,8 @@ pub(super) async fn handle_callback(
             return true;
         }
         let markup = InlineKeyboardMarkup::new(vec![vec![
-            btn("✅ Ya, hapus", format!("ssh_delok_{alias}")),
-            btn("❌ Batal", "menu_ssh"),
+            btn("Confirm", format!("ssh_delok_{alias}")),
+            btn("Cancel", "menu_ssh"),
         ]]);
         safe_edit(
             bot,
@@ -66,7 +66,7 @@ pub(super) async fn handle_callback(
         let _ = bot
             .answer_callback_query(qid)
             .text(if ok {
-                "🗑️ Alias dihapus."
+                "OK: Alias dihapus."
             } else {
                 "Alias tidak ditemukan."
             })
@@ -99,7 +99,7 @@ async fn show_ssh_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state:
         .await
         .unwrap_or_default();
 
-    let mut text = String::from("🔑 Alias SSH\n\n");
+    let mut text = String::from("SSH Aliases\n\n");
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     if aliases.is_empty() {
         text.push_str("Belum ada alias.\n");
@@ -113,7 +113,7 @@ async fn show_ssh_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state:
         // callback_data maksimal 64 byte ("ssh_delok_" = 10 byte)
         if a.alias.len() <= 50 {
             pair.push(btn(
-                format!("🗑 {}", short(&a.alias, 16)),
+                format!("Delete {}", short(&a.alias, 16)),
                 format!("ssh_delc_{}", a.alias),
             ));
             if pair.len() == 2 {
@@ -150,8 +150,11 @@ async fn ssh_add(
     let _ = bot.delete_message(msg.chat.id, msg.id).await;
 
     if !is_admin(state, user_id) {
-        bot.send_message(msg.chat.id, "⛔ Hanya admin yang boleh menambah alias SSH.")
-            .await?;
+        bot.send_message(
+            msg.chat.id,
+            "Error: Hanya admin yang boleh menambah alias SSH.",
+        )
+        .await?;
         return Ok(());
     }
 
@@ -178,7 +181,7 @@ async fn ssh_add(
     {
         bot.send_message(
             msg.chat.id,
-            format!("❌ Alias, host, port, user, atau password tidak valid.\n{usage}"),
+            format!("Error: Alias, host, port, user, atau password tidak valid.\n{usage}"),
         )
         .await?;
         return Ok(());
@@ -194,13 +197,13 @@ async fn ssh_add(
 
     bot.send_message(
         msg.chat.id,
-        format!("🔍 Menguji koneksi SSH ke {host}:{port}..."),
+        format!("INFO: Menguji koneksi SSH ke {host}:{port}..."),
     )
     .await?;
     let info = match state.ssh.identify_linux_host(&cfg).await {
         Ok(info) => info,
         Err(e) => {
-            bot.send_message(msg.chat.id, format!("❌ Koneksi SSH gagal: {e}"))
+            bot.send_message(msg.chat.id, format!("Failed: Koneksi SSH gagal: {e}"))
                 .await?;
             return Ok(());
         }
@@ -211,15 +214,18 @@ async fn ssh_add(
             bot.send_message(
                 msg.chat.id,
                 format!(
-                    "✅ Alias '{alias}' ditambahkan.\nOS: {}\nPackage manager: {}",
+                    "OK: Alias '{alias}' ditambahkan.\nOS: {}\nPackage manager: {}",
                     info.distribution, info.package_manager
                 ),
             )
             .await?;
         }
         _ => {
-            bot.send_message(msg.chat.id, "❌ Alias sudah digunakan atau gagal disimpan.")
-                .await?;
+            bot.send_message(
+                msg.chat.id,
+                "Failed: Alias sudah digunakan atau gagal disimpan.",
+            )
+            .await?;
         }
     }
     Ok(())

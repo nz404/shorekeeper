@@ -53,9 +53,9 @@ impl UptimeTracker {
             error!("record_uptime_event error untuk {}: {}", alias, e);
         } else {
             info!(
-                "📊 Uptime event: {} -> {}",
+                "Uptime event: {} to {}",
                 alias,
-                if is_online { "🟢 UP" } else { "🔴 DOWN" }
+                if is_online { "UP" } else { "DOWN" }
             );
         }
     }

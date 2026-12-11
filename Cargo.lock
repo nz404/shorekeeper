@@ -91,7 +91,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "anyhow",
  "chrono-tz",
@@ -2543,7 +2543,7 @@ checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
 name = "sk-ai"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "chrono",
  "rand 0.8.8",
@@ -2561,7 +2561,7 @@ dependencies = [
 
 [[package]]
 name = "sk-charts"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "image",
  "plotters",
@@ -2571,7 +2571,7 @@ dependencies = [
 
 [[package]]
 name = "sk-config"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "dotenvy",
  "thiserror 2.0.21",
@@ -2580,7 +2580,7 @@ dependencies = [
 
 [[package]]
 name = "sk-db"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "chrono",
  "serde",
@@ -2594,7 +2594,7 @@ dependencies = [
 
 [[package]]
 name = "sk-infra"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -2616,7 +2616,7 @@ dependencies = [
 
 [[package]]
 name = "sk-jobs"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -2638,7 +2638,7 @@ dependencies = [
 
 [[package]]
 name = "sk-telegram"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -2659,7 +2659,7 @@ dependencies = [
 
 [[package]]
 name = "sk-web"
-version = "2.0.0"
+version = "2.0.1-beta"
 dependencies = [
  "axum",
  "chrono",

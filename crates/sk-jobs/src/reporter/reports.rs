@@ -238,12 +238,12 @@ pub async fn build_weekly_report(
     match ai.chat_completion(pool, &messages, 1000).await {
         Ok(summary) if !summary.trim().is_empty() => {
             format!(
-                "📊 Laporan Mingguan Analitik — {}\n\nRINGKASAN\n{}\n\nDATA LENGKAP\n{}",
+                "Laporan Mingguan Analitik — {}\n\nRINGKASAN\n{}\n\nDATA LENGKAP\n{}",
                 now_str,
                 summary.trim(),
                 raw_data
             )
         }
-        _ => format!("📊 Laporan Mingguan Analitik — {}\n\n{}", now_str, raw_data),
+        _ => format!("Laporan Mingguan Analitik — {}\n\n{}", now_str, raw_data),
     }
 }

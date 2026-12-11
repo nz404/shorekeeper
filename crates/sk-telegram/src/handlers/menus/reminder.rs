@@ -36,7 +36,7 @@ pub(super) async fn handle_callback(
         let _ = bot
             .answer_callback_query(qid)
             .text(if ok {
-                "🗑️ Reminder dihapus."
+                "OK: Reminder dihapus."
             } else {
                 "Reminder tidak ditemukan."
             })
@@ -60,7 +60,7 @@ async fn show_reminder_menu(
         .await
         .unwrap_or_default();
 
-    let mut text = String::from("⏰ Reminder aktif\n\n");
+    let mut text = String::from("Reminders\n\n");
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     if reminders.is_empty() {
         text.push_str("Belum ada reminder.\n");
@@ -79,7 +79,10 @@ async fn show_reminder_menu(
             short(&r.message, 60),
             repeat
         ));
-        pair.push(btn(format!("🗑 #{}", r.id), format!("rem_del_{}", r.id)));
+        pair.push(btn(
+            format!("Delete #{}", r.id),
+            format!("rem_del_{}", r.id),
+        ));
         if pair.len() == 3 {
             rows.push(std::mem::take(&mut pair));
         }

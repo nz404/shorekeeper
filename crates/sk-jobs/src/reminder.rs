@@ -228,7 +228,7 @@ pub fn spawn_reminder_job(
     tz: Tz,
     cancel: CancellationToken,
 ) {
-    info!("⏰ Reminder job aktif");
+    info!("Reminder job aktif");
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(60));
         loop {
@@ -248,7 +248,7 @@ pub fn spawn_reminder_job(
                                 // Teks polos: isi pengingat dari user bisa berisi _ * ` yang
                                 // merusak parsing Markdown dan membuat pengingat tidak terkirim.
                                 let text = format!(
-                                    "⏰ Pengingat SK!\n\n{}\n\nDijadwalkan: {}",
+                                    "Pengingat SK!\n\n{}\n\nDijadwalkan: {}",
                                     r.message,
                                     format_waktu(&r.remind_at)
                                 );

@@ -55,11 +55,11 @@ async fn show_troubleshoot_menu(
         .unwrap_or_default();
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     if !aliases.is_empty() {
-        rows.push(vec![btn("🔍 Semua server", "tr_all")]);
+        rows.push(vec![btn("All servers", "tr_all")]);
     }
     let mut pair: Vec<InlineKeyboardButton> = Vec::new();
     for (i, a) in aliases.iter().enumerate() {
-        pair.push(btn(format!("🖥 {}", short(&a.alias, 18)), format!("tr_{i}")));
+        pair.push(btn(short(&a.alias, 18), format!("tr_{i}")));
         if pair.len() == 2 {
             rows.push(std::mem::take(&mut pair));
         }
@@ -70,9 +70,9 @@ async fn show_troubleshoot_menu(
     rows.push(back_row());
 
     let text = if aliases.is_empty() {
-        "🛠 Troubleshoot\n\nBelum ada alias SSH. Tambahkan lewat menu Alias SSH (/ssh_add)."
+        "Troubleshoot\n\nBelum ada alias SSH. Tambahkan lewat menu SSH Aliases (/ssh_add)."
     } else {
-        "🛠 Troubleshoot\n\nPilih server untuk dianalisis. SK mengumpulkan log error/warning 24 jam terakhir lalu meminta AI merangkum masalahnya (bisa memakan sekitar satu menit)."
+        "Troubleshoot\n\nPilih server untuk dianalisis. SK mengumpulkan log error/warning 24 jam terakhir lalu meminta AI merangkum masalahnya (bisa memakan sekitar satu menit)."
     };
     safe_edit(
         bot,
@@ -99,13 +99,13 @@ async fn run_troubleshoot(
         Some(idx) => aliases.into_iter().nth(idx).into_iter().collect(),
         None => aliases.into_iter().take(10).collect(),
     };
-    let back = InlineKeyboardMarkup::new(vec![vec![btn("⬅️ Troubleshoot", "menu_troubleshoot")]]);
+    let back = InlineKeyboardMarkup::new(vec![vec![btn("Back", "menu_troubleshoot")]]);
     if selected.is_empty() {
         safe_edit(
             bot,
             chat_id,
             message_id,
-            "❌ Server tidak ditemukan.",
+            "Error: Server tidak ditemukan.",
             None,
             Some(back),
         )
@@ -117,7 +117,7 @@ async fn run_troubleshoot(
         bot,
         chat_id,
         message_id,
-        &format!("⏳ Mengumpulkan log dari {} server...", selected.len()),
+        &format!("INFO: Mengumpulkan log dari {} server...", selected.len()),
         None,
         None,
     )

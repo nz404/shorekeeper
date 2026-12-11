@@ -18,7 +18,7 @@ pub fn is_admin(state: &BotState, user_id: &str) -> bool {
 pub async fn answer_admin_only(bot: &Bot, query_id: &str) {
     let _ = bot
         .answer_callback_query(query_id)
-        .text("⛔ Hanya admin.")
+        .text("Error: Hanya admin.")
         .show_alert(true)
         .await;
 }

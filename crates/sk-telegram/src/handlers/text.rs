@@ -28,7 +28,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
     if !is_authorized(&state, &user_id_str).await {
         bot.send_message(
             msg.chat.id,
-            "⛔ Maaf, kamu tidak memiliki akses ke Shorekeeper.",
+            "Error: Maaf, kamu tidak memiliki akses ke Shorekeeper.",
         )
         .await?;
         return Ok(());
@@ -38,10 +38,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
     let lower = trimmed.to_lowercase();
 
     if lower == "/start" || lower == "/help" || lower == "menu" || lower == "/menu" {
-        let intro = format!(
-            "✨ *Shorekeeper (SK)* — Asisten Infrastruktur Kak {}\n\nSilakan pilih menu di bawah atau langsung chat dengan SK.",
-            state.config.admin_name
-        );
+        let intro = crate::keyboards::help_menu_text(&state.config.admin_name, true);
         bot.send_message(msg.chat.id, intro)
             .parse_mode(legacy_markdown())
             .reply_markup(help_menu())
@@ -56,7 +53,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
         || lower == "monitor"
     {
         let _ = bot
-            .send_message(msg.chat.id, "🔍 Mengecek semua server...")
+            .send_message(msg.chat.id, "INFO: Mengecek semua server...")
             .await;
         let report = build_full_report(&state.pool, &state.ssh, &state.config).await;
         for part in split_telegram_message(&report, 3900) {
@@ -98,7 +95,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
             .await;
             bot.send_message(
                 msg.chat.id,
-                "⛔ Perintah berisiko tinggi diblokir (rm -rf /, mkfs, dd, shutdown, reboot, dll). Jalankan manual lewat SSH jika memang disengaja.",
+                "Error: Perintah berisiko tinggi diblokir (rm -rf /, mkfs, dd, shutdown, reboot, dll). Jalankan manual lewat SSH jika memang disengaja.",
             )
             .await?;
             return Ok(());
@@ -127,7 +124,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
                         let snippet = sk_config::truncate_utf8(&out, 3500);
                         bot.send_message(
                             msg.chat.id,
-                            format!("🖥️ *{}*:\n```\n{}\n```", alias, snippet),
+                            format!("*{}*:\n```\n{}\n```", alias, snippet),
                         )
                         .parse_mode(legacy_markdown())
                         .await?;
@@ -143,7 +140,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
                             0,
                         )
                         .await;
-                        bot.send_message(msg.chat.id, format!("❌ SSH Error: {}", e))
+                        bot.send_message(msg.chat.id, format!("Error: SSH: {}", e))
                             .await?;
                     }
                 }
@@ -151,13 +148,13 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
             Ok(None) => {
                 bot.send_message(
                     msg.chat.id,
-                    format!("❌ Alias `{}` tidak ditemukan.", alias),
+                    format!("Error: Alias `{}` tidak ditemukan.", alias),
                 )
                 .parse_mode(legacy_markdown())
                 .await?;
             }
             Err(e) => {
-                bot.send_message(msg.chat.id, format!("❌ Database error: {}", e))
+                bot.send_message(msg.chat.id, format!("Error: Database: {}", e))
                     .await?;
             }
         }
@@ -196,7 +193,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
                 bot.send_message(
                     msg.chat.id,
                     format!(
-                        "✅ Pengingat disimpan!\n📌 {}\n⏰ {}",
+                        "OK: Pengingat disimpan!\n{}\nDijadwalkan: {}",
                         parsed.message,
                         format_waktu(&parsed.remind_at)
                     ),
@@ -204,8 +201,11 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
                 .await?;
             }
             Err(e) => {
-                bot.send_message(msg.chat.id, format!("❌ Gagal menyimpan pengingat: {}", e))
-                    .await?;
+                bot.send_message(
+                    msg.chat.id,
+                    format!("Failed: Gagal menyimpan pengingat: {}", e),
+                )
+                .await?;
             }
         }
         return Ok(());
@@ -260,7 +260,7 @@ pub async fn handle_text(bot: Bot, msg: Message, state: BotState) -> ResponseRes
             error!("AI chat error: {}", e);
             bot.send_message(
                 msg.chat.id,
-                format!("⚠️ SK tidak dapat merespons AI: {}", e),
+                format!("Error: SK tidak dapat merespons AI: {}", e),
             )
             .await?;
         }

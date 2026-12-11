@@ -6,7 +6,7 @@ use crate::handlers::text::handle_text;
 use crate::state::BotState;
 
 pub async fn start_bot(bot: Bot, state: BotState) {
-    info!("✨ Bot Shorekeeper aktif!");
+    info!("Bot Shorekeeper aktif!");
 
     let handler = dptree::entry()
         .branch(Update::filter_message().endpoint(handle_text))

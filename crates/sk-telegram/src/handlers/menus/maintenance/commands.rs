@@ -35,7 +35,7 @@ pub(super) async fn maint_set(
     if !is_admin(state, user_id) {
         bot.send_message(
             msg.chat.id,
-            "⛔ Hanya admin yang boleh mengatur maintenance.",
+            "Error: Hanya admin yang boleh mengatur maintenance.",
         )
         .await?;
         return Ok(());
@@ -54,12 +54,15 @@ pub(super) async fn maint_set(
         }
     }
     let Some(days) = days else {
-        bot.send_message(msg.chat.id, format!("❌ Jumlah hari harus 1-365.\n{usage}"))
-            .await?;
+        bot.send_message(
+            msg.chat.id,
+            format!("Error: Jumlah hari harus 1-365.\n{usage}"),
+        )
+        .await?;
         return Ok(());
     };
     if aliases.is_empty() || aliases.len() > 20 {
-        bot.send_message(msg.chat.id, format!("❌ Pilih 1-20 alias.\n{usage}"))
+        bot.send_message(msg.chat.id, format!("Error: Pilih 1-20 alias.\n{usage}"))
             .await?;
         return Ok(());
     }
@@ -71,8 +74,11 @@ pub(super) async fn maint_set(
         .map(|a| a.alias.to_lowercase())
         .collect();
     if let Some(bad) = aliases.iter().find(|a| !known.contains(a)) {
-        bot.send_message(msg.chat.id, format!("❌ Alias '{bad}' tidak terdaftar."))
-            .await?;
+        bot.send_message(
+            msg.chat.id,
+            format!("Error: Alias '{bad}' tidak terdaftar."),
+        )
+        .await?;
         return Ok(());
     }
 
@@ -91,7 +97,7 @@ pub(super) async fn maint_set(
             bot.send_message(
                 msg.chat.id,
                 format!(
-                    "✅ Maintenance diatur: tiap {days} hari untuk {}.\nJadwal saat ini {} (ubah lewat menu Maintenance).",
+                    "OK: Maintenance diatur: tiap {days} hari untuk {}.\nJadwal saat ini {} (ubah lewat menu Maintenance).",
                     aliases.join(", "),
                     if enabled { "aktif" } else { "nonaktif" }
                 ),
@@ -99,7 +105,8 @@ pub(super) async fn maint_set(
             .await?;
         }
         Err(e) => {
-            bot.send_message(msg.chat.id, format!("❌ {e}")).await?;
+            bot.send_message(msg.chat.id, format!("Failed: {e}"))
+                .await?;
         }
     }
     Ok(())

@@ -211,7 +211,7 @@ impl AppConfig {
 
         if let Some(ref pass) = web_password {
             if pass.len() < 12 {
-                tracing::warn!("⚠️ WEB_PASSWORD kurang dari 12 karakter; sangat disarankan minimal 12 karakter.");
+                tracing::warn!("WARNING: WEB_PASSWORD kurang dari 12 karakter; sangat disarankan minimal 12 karakter.");
             }
         }
 

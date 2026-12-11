@@ -32,7 +32,7 @@ pub async fn start_web_server(state: WebState) -> Result<(), std::io::Error> {
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let app = build_router(state);
 
-    info!("🌐 Web Dashboard aktif di http://0.0.0.0:{}", port);
+    info!("Web Dashboard aktif di http://0.0.0.0:{}", port);
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await
 }

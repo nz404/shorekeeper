@@ -8,7 +8,10 @@ static EMOJI_REGEX: OnceLock<Regex> = OnceLock::new();
 
 pub fn remove_emoji(text: &str) -> String {
     let re = EMOJI_REGEX.get_or_init(|| {
-        Regex::new(r"[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}\x{FE0F}\x{200D}]").unwrap()
+        Regex::new(
+            r"[\x{1F000}-\x{1FFFF}\x{2190}-\x{21FF}\x{2500}-\x{25FF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}]",
+        )
+        .unwrap()
     });
     re.replace_all(text, "").to_string()
 }
@@ -37,6 +40,7 @@ pub fn shorekeeper_prompt(admin_name: &str) -> String {
         "- Berikan langkah praktis dan satu saran pencegahan yang relevan bila memang berguna.".to_string(),
         "- Jika dipuji atau diberi terima kasih, balas dengan tulus dan sederhana.".to_string(),
         "- Jangan gunakan emoji, emotikon, roleplay fisik, kutipan, atau detail lore dari karakter/karya yang sudah ada.".to_string(),
+        "- Do not use emojis or decorative symbols in replies.".to_string(),
         "- Jangan mengarang status sistem, hasil perintah, pengalaman pribadi, atau kemampuan.".to_string(),
         "- Gunakan Markdown hanya jika membantu keterbacaan. Pertahankan karakter teknis, path, perintah, dan format yang diberikan pengguna.".to_string(),
     ].join("\n")
@@ -112,9 +116,9 @@ impl Teks {
 
     pub fn menu_ssh(admin_name: &str) -> String {
         let options = [
-            "🌐 *SSH Manager*\n\nGunakan perintah ssh [alias] untuk terhubung ke server yang dituju.".to_string(),
-            "🌐 *SSH Manager*\n\nSK siap membuka koneksi ke server Kakak. Ketik ssh [alias] untuk memulai.".to_string(),
-            format!("🌐 *SSH Manager*\n\nAkses remote server tersedia, Kak {admin_name}. Gunakan ssh [alias] untuk koneksi cepat."),
+            "*SSH Manager*\n\nGunakan perintah ssh [alias] untuk terhubung ke server yang dituju.".to_string(),
+            "*SSH Manager*\n\nSK siap membuka koneksi ke server Kakak. Ketik ssh [alias] untuk memulai.".to_string(),
+            format!("*SSH Manager*\n\nAkses remote server tersedia, Kak {admin_name}. Gunakan ssh [alias] untuk koneksi cepat."),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -122,9 +126,9 @@ impl Teks {
 
     pub fn ssh_connect(admin_name: &str, alias: &str) -> String {
         let options = [
-            format!("🔗 Terhubung ke *{alias}*\n\nKoneksi aktif, Kak {admin_name}. Silakan masukkan perintah.\nKetik exit untuk menutup sesi."),
-            format!("🔗 Koneksi ke *{alias}* berhasil\n\nSK siap meneruskan perintah Kakak ke server. Ketik exit jika selesai."),
-            format!("🔗 *{alias}* aktif\n\nMasukkan perintah yang ingin Kakak jalankan di server ini."),
+            format!("OK: Terhubung ke *{alias}*\n\nKoneksi aktif, Kak {admin_name}. Silakan masukkan perintah.\nKetik exit untuk menutup sesi."),
+            format!("OK: Koneksi ke *{alias}* berhasil\n\nSK siap meneruskan perintah Kakak ke server. Ketik exit jika selesai."),
+            format!("OK: *{alias}* aktif\n\nMasukkan perintah yang ingin Kakak jalankan di server ini."),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -132,9 +136,11 @@ impl Teks {
 
     pub fn ssh_disconnect(admin_name: &str) -> String {
         let options = [
-            "🚪 Sesi SSH telah ditutup. SK kembali memantau sistem.".to_string(),
-            "🚪 Koneksi diputus. Semua jalur komunikasi sudah SK amankan kembali.".to_string(),
-            format!("🚪 Sesi berakhir, Kak {admin_name}. SK tetap di sini jika Kakak membutuhkan."),
+            "INFO: Sesi SSH telah ditutup. SK kembali memantau sistem.".to_string(),
+            "INFO: Koneksi diputus. Semua jalur komunikasi sudah SK amankan kembali.".to_string(),
+            format!(
+                "INFO: Sesi berakhir, Kak {admin_name}. SK tetap di sini jika Kakak membutuhkan."
+            ),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -142,9 +148,9 @@ impl Teks {
 
     pub fn ssh_timeout(admin_name: &str) -> String {
         let options = [
-            "⏰ Sesi SSH diputus otomatis karena tidak ada aktivitas. SK menjaga keamanan koneksi Kakak.".to_string(),
-            "⏰ Session timeout. SK menutup koneksi yang tidak aktif demi keamanan sistem.".to_string(),
-            format!("⏰ Tidak ada aktivitas terdeteksi. SK telah menutup sesi SSH. Istirahat dulu, Kak {admin_name}?"),
+            "INFO: Sesi SSH diputus otomatis karena tidak ada aktivitas. SK menjaga keamanan koneksi Kakak.".to_string(),
+            "INFO: Session timeout. SK menutup koneksi yang tidak aktif demi keamanan sistem.".to_string(),
+            format!("INFO: Tidak ada aktivitas terdeteksi. SK telah menutup sesi SSH. Istirahat dulu, Kak {admin_name}?"),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -152,8 +158,8 @@ impl Teks {
 
     pub fn ssh_gagal(msg: &str) -> String {
         let options = [
-            format!("🚨 SK gagal menjalankan perintah: {msg}"),
-            format!("🚨 Terjadi kesalahan saat eksekusi: {msg}"),
+            format!("Error: SK gagal menjalankan perintah: {msg}"),
+            format!("Error: Terjadi kesalahan saat eksekusi: {msg}"),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -161,16 +167,16 @@ impl Teks {
 
     pub fn menu_maintenance() -> String {
         let options = [
-            "⚙️ *Maintenance*\n\nPilihan tersedia:\n• Export: Backup seluruh data chat dan alias SSH.\n• Import: Kirim file backup JSON untuk memulihkan.\n• Clear: Hapus riwayat chat (perlu konfirmasi password).",
-            "⚙️ *Maintenance*\n\nSK menyediakan alat pemeliharaan sistem untuk Kakak.\n• Export: Unduh backup lengkap.\n• Import: Pulihkan dari file backup.\n• Clear: Bersihkan riwayat percakapan.",
+            "*Maintenance*\n\nPilihan tersedia:\n• Export: Backup seluruh data chat dan alias SSH.\n• Import: Kirim file backup JSON untuk memulihkan.\n• Clear: Hapus riwayat chat (perlu konfirmasi password).",
+            "*Maintenance*\n\nSK menyediakan alat pemeliharaan sistem untuk Kakak.\n• Export: Unduh backup lengkap.\n• Import: Pulihkan dari file backup.\n• Clear: Bersihkan riwayat percakapan.",
         ];
         pick(&options)
     }
 
     pub fn konfirmasi_clear(admin_name: &str) -> String {
         let options = [
-            format!("⚠️ *Konfirmasi Penghapusan*\n\nSeluruh riwayat percakapan akan dihapus secara permanen, Kak {admin_name}.\n\nMasukkan *password database* untuk melanjutkan."),
-            "⚠️ *Konfirmasi Penghapusan*\n\nIni tidak bisa dibatalkan. SK akan melupakan semua percakapan sebelumnya.\n\nMasukkan *password database* jika Kakak yakin.".to_string(),
+            format!("WARNING: *Konfirmasi Penghapusan*\n\nSeluruh riwayat percakapan akan dihapus secara permanen, Kak {admin_name}.\n\nMasukkan *password database* untuk melanjutkan."),
+            "WARNING: *Konfirmasi Penghapusan*\n\nIni tidak bisa dibatalkan. SK akan melupakan semua percakapan sebelumnya.\n\nMasukkan *password database* jika Kakak yakin.".to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -178,8 +184,8 @@ impl Teks {
 
     pub fn clear_berhasil(admin_name: &str) -> String {
         let options = [
-            format!("✨ Riwayat percakapan telah dibersihkan, Kak {admin_name}. Shorekeeper siap memulai dari awal."),
-            "✨ Semua riwayat telah dihapus. SK siap memulai lembaran baru bersama Kakak.".to_string(),
+            format!("OK: Riwayat percakapan telah dibersihkan, Kak {admin_name}. Shorekeeper siap memulai dari awal."),
+            "OK: Semua riwayat telah dihapus. SK siap memulai lembaran baru bersama Kakak.".to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -187,8 +193,8 @@ impl Teks {
 
     pub fn salah_password(admin_name: &str) -> String {
         let options = [
-            format!("❌ Password tidak sesuai. Penghapusan dibatalkan, Kak {admin_name}. SK menjaga data Kakak tetap aman."),
-            "❌ Verifikasi gagal. SK tidak akan melanjutkan tanpa konfirmasi yang benar dari Kakak.".to_string(),
+            format!("Error: Password tidak sesuai. Penghapusan dibatalkan, Kak {admin_name}. SK menjaga data Kakak tetap aman."),
+            "Error: Verifikasi gagal. SK tidak akan melanjutkan tanpa konfirmasi yang benar dari Kakak.".to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -196,9 +202,9 @@ impl Teks {
 
     pub fn alias_simpan(admin_name: &str, alias: &str) -> String {
         let options = [
-            format!("✅ Alias {alias} berhasil didaftarkan, Kak {admin_name}."),
-            format!("✅ Server {alias} kini terdaftar dan dapat diakses kapan saja."),
-            format!("✅ SK telah menyimpan akses {alias} untuk Kakak."),
+            format!("OK: Alias {alias} berhasil didaftarkan, Kak {admin_name}."),
+            format!("OK: Server {alias} kini terdaftar dan dapat diakses kapan saja."),
+            format!("OK: SK telah menyimpan akses {alias} untuk Kakak."),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -206,8 +212,8 @@ impl Teks {
 
     pub fn alias_fail(admin_name: &str) -> String {
         let options = [
-            "❌ SK gagal menyimpan alias. Mungkin nama sudah terdaftar sebelumnya.".to_string(),
-            format!("❌ Terjadi kesalahan saat mendaftarkan alias. Periksa formatnya kembali, Kak {admin_name}."),
+            "Error: SK gagal menyimpan alias. Mungkin nama sudah terdaftar sebelumnya.".to_string(),
+            format!("Error: Terjadi kesalahan saat mendaftarkan alias. Periksa formatnya kembali, Kak {admin_name}."),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -215,8 +221,8 @@ impl Teks {
 
     pub fn alias_hapus(admin_name: &str, alias: &str) -> String {
         let options = [
-            format!("🗑️ Alias {alias} telah dihapus dari daftar, Kak {admin_name}."),
-            format!("🗑️ Akses {alias} sudah SK hapus."),
+            format!("OK: Alias {alias} telah dihapus dari daftar, Kak {admin_name}."),
+            format!("OK: Akses {alias} sudah SK hapus."),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -224,8 +230,8 @@ impl Teks {
 
     pub fn alias_tidak_ada(admin_name: &str) -> String {
         let options = [
-            format!("❓ Alias tidak ditemukan, Kak {admin_name}. Pastikan namanya sudah benar."),
-            "❓ SK tidak menemukan alias tersebut. Coba cek daftar alias yang terdaftar."
+            format!("INFO: Alias tidak ditemukan, Kak {admin_name}. Pastikan namanya sudah benar."),
+            "INFO: SK tidak menemukan alias tersebut. Coba cek daftar alias yang terdaftar."
                 .to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
@@ -234,8 +240,8 @@ impl Teks {
 
     pub fn monitor_tidak_ada(admin_name: &str) -> String {
         let options = [
-            format!("⚠️ Belum ada server yang masuk daftar monitor, Kak {admin_name}. Tambahkan melalui menu Monitor."),
-            "⚠️ Daftar monitor masih kosong. SK belum mengetahui server mana yang harus dipantau.".to_string(),
+            format!("WARNING: Belum ada server yang masuk daftar monitor, Kak {admin_name}. Tambahkan melalui menu Monitor."),
+            "WARNING: Daftar monitor masih kosong. SK belum mengetahui server mana yang harus dipantau.".to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
@@ -253,39 +259,39 @@ impl Teks {
 
     pub fn export_caption() -> String {
         let options = [
-            "📦 *Backup Data*\n\nSK telah mengemas seluruh data Kakak. Simpan file ini di tempat yang aman.\nKirim kembali ke sini untuk memulihkan data.",
-            "📦 *Backup Tersedia*\n\nSeluruh riwayat chat dan alias SSH sudah SK kemas untuk Kakak.",
+            "*Backup Data*\n\nSK telah mengemas seluruh data Kakak. Simpan file ini di tempat yang aman.\nKirim kembali ke sini untuk memulihkan data.",
+            "*Backup Tersedia*\n\nSeluruh riwayat chat dan alias SSH sudah SK kemas untuk Kakak.",
         ];
         pick(&options)
     }
 
     pub fn import_berhasil(chat: bool, alias: bool) -> String {
-        let mut msg = String::from("🛠️ *Proses Pemulihan Data:*\n\n");
+        let mut msg = String::from("*Proses Pemulihan Data:*\n\n");
         if chat {
-            msg.push_str("✅ Riwayat percakapan berhasil dipulihkan.\n");
+            msg.push_str("OK: Riwayat percakapan berhasil dipulihkan.\n");
         } else {
-            msg.push_str("❌ Gagal memulihkan riwayat percakapan.\n");
+            msg.push_str("Failed: Gagal memulihkan riwayat percakapan.\n");
         }
         if alias {
-            msg.push_str("✅ Daftar alias SSH berhasil dipulihkan.\n");
+            msg.push_str("OK: Daftar alias SSH berhasil dipulihkan.\n");
         } else {
-            msg.push_str("❌ Gagal memulihkan alias SSH.\n");
+            msg.push_str("Failed: Gagal memulihkan alias SSH.\n");
         }
         remove_emoji(&msg)
     }
 
     pub fn import_gagal() -> String {
         let options = [
-            "❌ SK gagal membaca file backup. Pastikan file tidak rusak, Kak.",
-            "❌ Terjadi kesalahan saat memproses file. Coba export ulang dari SK sebelumnya.",
+            "Error: SK gagal membaca file backup. Pastikan file tidak rusak, Kak.",
+            "Error: Terjadi kesalahan saat memproses file. Coba export ulang dari SK sebelumnya.",
         ];
         pick(&options)
     }
 
     pub fn file_bukan_json(admin_name: &str) -> String {
         let options = [
-            format!("📁 SK hanya menerima file backup dalam format .json, Kak {admin_name}."),
-            "📁 Format tidak didukung. Kirimkan file .json hasil export dari SK.".to_string(),
+            format!("Error: SK hanya menerima file backup dalam format .json, Kak {admin_name}."),
+            "Error: Format tidak didukung. Kirimkan file .json hasil export dari SK.".to_string(),
         ];
         let refs: Vec<&str> = options.iter().map(|s| s.as_str()).collect();
         pick(&refs)
