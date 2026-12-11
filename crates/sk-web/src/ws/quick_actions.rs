@@ -83,9 +83,9 @@ async fn proxmox_text(state: &WebState, detail: bool) -> String {
     if detail {
         for r in guests.iter().take(40) {
             let icon = if r.status.as_deref() == Some("running") {
-                "🟢"
+                "UP"
             } else {
-                "🔴"
+                "DOWN"
             };
             text.push_str(&format!(
                 "{} {} {} {} ({}) — {}\n",

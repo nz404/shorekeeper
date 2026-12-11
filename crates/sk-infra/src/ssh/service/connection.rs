@@ -30,7 +30,7 @@ pub(super) async fn tofu_check(
     if let Some(stored) = sk_db::repo::security::get_host_key(pool, host, port).await? {
         if stored.fingerprint != fingerprint {
             warn!(
-                "🚨 SSH Host key mismatch untuk {}:{}! Tersimpan: {}, Terdeteksi: {}",
+                "Error: SSH Host key mismatch untuk {}:{}! Tersimpan: {}, Terdeteksi: {}",
                 host, port, stored.fingerprint, fingerprint
             );
             return Err(SshError::HostKeyMismatch(host.to_string(), port));

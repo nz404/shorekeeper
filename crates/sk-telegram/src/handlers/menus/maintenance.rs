@@ -38,7 +38,7 @@ pub(super) async fn handle_callback(
                 Err(e) => {
                     let _ = bot
                         .answer_callback_query(qid)
-                        .text(format!("❌ {e}"))
+                        .text(format!("Error: {e}"))
                         .show_alert(true)
                         .await;
                     return true;
@@ -63,12 +63,12 @@ pub(super) async fn handle_callback(
                     .await
                 {
                     Ok(()) => (if updated.enabled {
-                        "▶️ Jadwal diaktifkan."
+                        "OK: Jadwal diaktifkan."
                     } else {
-                        "⏸ Jadwal dimatikan."
+                        "OK: Jadwal dimatikan."
                     })
                     .to_string(),
-                    Err(e) => format!("❌ {e}"),
+                    Err(e) => format!("Failed: {e}"),
                 };
             let _ = bot.answer_callback_query(qid).text(text).await;
             show_maintenance_menu(bot, chat_id, message_id, state).await;
@@ -79,10 +79,7 @@ pub(super) async fn handle_callback(
             let cfg = sk_jobs::ssh_maintenance::get_ssh_maintenance_config(&state.pool).await;
             let aliases = cfg.map(|c| c.aliases).unwrap_or_default();
             if aliases.is_empty() {
-                let markup = InlineKeyboardMarkup::new(vec![vec![btn(
-                    "⬅️ Maintenance",
-                    "menu_maintenance",
-                )]]);
+                let markup = InlineKeyboardMarkup::new(vec![vec![btn("Back", "menu_maintenance")]]);
                 safe_edit(
                     bot,
                     chat_id,
@@ -95,8 +92,8 @@ pub(super) async fn handle_callback(
                 return true;
             }
             let markup = InlineKeyboardMarkup::new(vec![vec![
-                btn("✅ Ya, jalankan", "mnt_run"),
-                btn("❌ Batal", "menu_maintenance"),
+                btn("Confirm", "mnt_run"),
+                btn("Cancel", "menu_maintenance"),
             ]]);
             safe_edit(
                 bot,
@@ -128,18 +125,17 @@ pub(super) async fn handle_callback(
                     Ok(run_id) => {
                         let _ = bot
                             .answer_callback_query(qid)
-                            .text("🚀 Maintenance dimulai.")
+                            .text("OK: Maintenance dimulai.")
                             .await;
-                        format!("🚀 Maintenance dimulai (run {run_id}).\nBuka menu Maintenance untuk melihat statusnya.")
+                        format!("OK: Maintenance dimulai (run {run_id}).\nBuka menu Maintenance untuk melihat statusnya.")
                     }
                     Err(e) => {
                         let _ = bot.answer_callback_query(qid).await;
-                        format!("❌ {e}")
+                        format!("Failed: {e}")
                     }
                 }
             };
-            let markup =
-                InlineKeyboardMarkup::new(vec![vec![btn("🛠 Lihat status", "menu_maintenance")]]);
+            let markup = InlineKeyboardMarkup::new(vec![vec![btn("Refresh", "menu_maintenance")]]);
             safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;
             true
         }
@@ -149,10 +145,10 @@ pub(super) async fn handle_callback(
 
 fn run_icon(status: &str) -> &'static str {
     match status {
-        "success" => "✅",
-        "failed" => "❌",
-        "running" => "⏳",
-        _ => "🕒",
+        "success" => "OK",
+        "failed" => "ERROR",
+        "running" => "RUNNING",
+        _ => "UNKNOWN",
     }
 }
 
@@ -170,7 +166,7 @@ async fn show_maintenance_menu(
                 bot,
                 chat_id,
                 message_id,
-                &limit(&format!("🛠 Maintenance\n\n❌ {e}")),
+                &limit(&format!("Maintenance\n\nError: {e}")),
                 None,
                 Some(markup),
             )
@@ -182,12 +178,15 @@ async fn show_maintenance_menu(
         .await
         .unwrap_or_default();
 
-    let mut text =
-        format!(
-        "🛠 Maintenance SSH (upgrade paket)\n\nJadwal: {} — tiap {} hari pukul 03:00\nAlias: {}\n",
+    let mut text = format!(
+        "Maintenance SSH (upgrade paket)\n\nJadwal: {} — tiap {} hari pukul 03:00\nAlias: {}\n",
         if cfg.enabled { "aktif" } else { "nonaktif" },
         cfg.interval_days,
-        if cfg.aliases.is_empty() { "-".to_string() } else { cfg.aliases.join(", ") }
+        if cfg.aliases.is_empty() {
+            "-".to_string()
+        } else {
+            cfg.aliases.join(", ")
+        }
     );
     if runs.is_empty() {
         text.push_str("\nBelum ada riwayat run.\n");
@@ -213,17 +212,10 @@ async fn show_maintenance_menu(
 
     let markup = InlineKeyboardMarkup::new(vec![
         vec![
-            btn(
-                if cfg.enabled {
-                    "⏸ Matikan jadwal"
-                } else {
-                    "▶️ Aktifkan jadwal"
-                },
-                "mnt_tg",
-            ),
-            btn("🚀 Jalankan sekarang", "mnt_runq"),
+            btn(if cfg.enabled { "Disable" } else { "Enable" }, "mnt_tg"),
+            btn("Run now", "mnt_runq"),
         ],
-        vec![btn("🔄 Refresh", "menu_maintenance")],
+        vec![btn("Refresh", "menu_maintenance")],
         back_row(),
     ]);
     safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;

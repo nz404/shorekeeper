@@ -19,7 +19,7 @@ pub fn spawn_snmp_monitor_job(
         return;
     }
 
-    info!("📡 SNMP Monitor aktif | Interval: 120s");
+    info!("SNMP Monitor aktif | Interval: 120s");
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(120));
         loop {
@@ -76,13 +76,13 @@ pub fn spawn_snmp_monitor_job(
                                 }
 
                                 if device.status == "down" {
-                                    let msg = format!("✅ SNMP kembali online: {}\nUptime: {}", device.alias, metrics.uptime);
+                                    let msg = format!("OK: SNMP kembali online: {}\nUptime: {}", device.alias, metrics.uptime);
                                     send_alert_to_subscribers(&bot, &pool, &alert_chat_ids, &msg, None).await;
                                 }
 
                                 if let Some(cpu) = metrics.cpu_percent {
                                     if cpu > 90 && device.cpu_percent.unwrap_or(0) <= 90 {
-                                        let msg = format!("⚠️ High CPU Alert: {}\nLoad: {}% | Up: {}", device.alias, cpu, metrics.uptime);
+                                        let msg = format!("WARNING: High CPU Alert: {}\nLoad: {}% | Up: {}", device.alias, cpu, metrics.uptime);
                                         send_alert_to_subscribers(&bot, &pool, &alert_chat_ids, &msg, None).await;
                                     }
                                 }
@@ -93,7 +93,7 @@ pub fn spawn_snmp_monitor_job(
                                 let _ = sk_db::repo::snmp::mark_snmp_device_down(&pool, device.id, &msg).await;
                                 if device.status != "down" {
                                     let err_short = sk_config::truncate_utf8(&msg, 250);
-                                    let alert = format!("🔴 SNMP offline: {}\nError: {}", device.alias, err_short);
+                                    let alert = format!("DOWN: SNMP offline: {}\nError: {}", device.alias, err_short);
                                     send_alert_to_subscribers(&bot, &pool, &alert_chat_ids, &alert, None).await;
                                 }
                             }

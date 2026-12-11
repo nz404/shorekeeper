@@ -15,7 +15,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
     if !is_authorized(&state, &user_id_str).await {
         let _ = bot
             .answer_callback_query(q.id)
-            .text("⛔ Tidak memiliki akses.")
+            .text("Error: Tidak memiliki akses.")
             .show_alert(true)
             .await;
         return Ok(());
@@ -35,10 +35,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
 
     if data == "back_to_help" {
         let _ = bot.answer_callback_query(q.id).await;
-        let intro = format!(
-            "✨ *Shorekeeper (SK)* — Asisten Infrastruktur Kak {}\n\nSilakan pilih menu di bawah:",
-            state.config.admin_name
-        );
+        let intro = crate::keyboards::help_menu_text(&state.config.admin_name, false);
         safe_edit(
             &bot,
             chat_id,
@@ -54,16 +51,16 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
     if data == "menu_monitor" || data == "mon_check" {
         let _ = bot
             .answer_callback_query(q.id)
-            .text("🔍 Mengecek server...")
+            .text("INFO: Mengecek server...")
             .await;
         let report = build_full_report(&state.pool, &state.ssh, &state.config).await;
         let markup = InlineKeyboardMarkup::new(vec![
-            vec![InlineKeyboardButton::callback("🔄 Refresh", "mon_check")],
-            vec![InlineKeyboardButton::callback("⬅️ Kembali", "back_to_help")],
+            vec![InlineKeyboardButton::callback("Refresh", "mon_check")],
+            vec![InlineKeyboardButton::callback("Back", "back_to_help")],
         ]);
         let parts = split_telegram_message(&report, 3900);
         if let Some(first) = parts.first() {
-            // Bagian pertama menggantikan pesan menu (dengan tombol Refresh/Kembali).
+            // The first part replaces the menu message and its buttons.
             safe_edit(
                 &bot,
                 chat_id,
@@ -96,23 +93,20 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
         let Some(fix) = fix else {
             let _ = bot
                 .answer_callback_query(q.id)
-                .text("❌ Fix sudah kadaluarsa atau tidak ditemukan.")
+                .text("Error: Fix sudah kadaluarsa atau tidak ditemukan.")
                 .await;
             return Ok(());
         };
 
         let _ = bot
             .answer_callback_query(q.id)
-            .text("⚙️ SK mulai mengeksekusi perbaikan...")
+            .text("INFO: SK mulai mengeksekusi perbaikan...")
             .await;
         safe_edit(
             &bot,
             chat_id,
             message_id,
-            &format!(
-                "⚙️ *SK sedang mengeksekusi perbaikan pada {}...*",
-                fix.alias
-            ),
+            &format!("*SK sedang mengeksekusi perbaikan pada {}...*", fix.alias),
             Some(legacy_markdown()),
             None,
         )
@@ -132,7 +126,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
                 chat_id,
                 message_id,
                 &format!(
-                    "✅ *Perbaikan selesai — {}*\n\n```\n{}\n```",
+                    "OK: *Perbaikan selesai — {}*\n\n```\n{}\n```",
                     fix.alias, preview
                 ),
                 Some(legacy_markdown()),
@@ -145,7 +139,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
                 chat_id,
                 message_id,
                 &format!(
-                    "❌ Alias SSH '{}' sudah tidak ada, perbaikan dibatalkan.",
+                    "Error: Alias SSH '{}' sudah tidak ada, perbaikan dibatalkan.",
                     fix.alias
                 ),
                 None,
@@ -170,7 +164,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
             chat_id,
             message_id,
             &format!(
-                "❌ Perbaikan dibatalkan oleh Kak {}.",
+                "INFO: Perbaikan dibatalkan oleh Kak {}.",
                 state.config.admin_name
             ),
             None,
@@ -199,7 +193,7 @@ pub async fn handle_callback(bot: Bot, q: CallbackQuery, state: BotState) -> Res
         &bot,
         chat_id,
         message_id,
-        "ℹ️ Silakan gunakan dashboard web atau perintah teks untuk fitur ini.",
+        "Error: Aksi tidak dikenal.",
         None,
         Some(back_button()),
     )

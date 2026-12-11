@@ -37,12 +37,12 @@ pub(super) async fn handle_callback(
                 match sk_db::repo::snmp::set_snmp_device_monitoring(&state.pool, id, enable).await {
                     Ok(()) => {
                         if enable {
-                            "▶️ Monitor dilanjutkan."
+                            "OK: Monitor dilanjutkan."
                         } else {
-                            "⏸ Monitor dijeda."
+                            "OK: Monitor dijeda."
                         }
                     }
-                    Err(_) => "❌ Gagal mengubah monitor.",
+                    Err(_) => "Failed: Gagal mengubah monitor.",
                 }
             }
             _ => "Perangkat tidak ditemukan.",
@@ -59,7 +59,7 @@ async fn show_snmp_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
         .await
         .unwrap_or_default();
 
-    let mut text = String::from("📶 SNMP\n\n");
+    let mut text = String::from("SNMP\n\n");
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     if devices.is_empty() {
         text.push_str(
@@ -68,8 +68,12 @@ async fn show_snmp_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
     }
     let mut pair: Vec<InlineKeyboardButton> = Vec::new();
     for d in &devices {
-        let icon = if d.status == "up" { "🟢" } else { "🔴" };
-        let paused = if d.monitor_enabled == 1 { "" } else { " ⏸" };
+        let status = if d.status == "up" { "UP" } else { "DOWN" };
+        let paused = if d.monitor_enabled == 1 {
+            ""
+        } else {
+            " PAUSED"
+        };
         let cpu = d
             .cpu_percent
             .map(|v| format!("CPU {v}%"))
@@ -79,8 +83,8 @@ async fn show_snmp_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
             .map(|v| format!("RAM {v}%"))
             .unwrap_or_else(|| "RAM -".to_string());
         text.push_str(&format!(
-            "{} {}{} — {} {} ↓{} ↑{}\n",
-            icon,
+            "{} {}{} — {} {} RX {} TX {}\n",
+            status,
             short(&d.alias, 24),
             paused,
             cpu,
@@ -89,15 +93,15 @@ async fn show_snmp_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
             d.tx_rate
         ));
         if let Some(err) = d.last_error.as_deref().filter(|_| d.status != "up") {
-            text.push_str(&format!("   ⚠ {}\n", short(err, 80)));
+            text.push_str(&format!("   WARNING: {}\n", short(err, 80)));
         }
         pair.push(btn(
             format!(
                 "{} {}",
                 if d.monitor_enabled == 1 {
-                    "⏸"
+                    "Pause"
                 } else {
-                    "▶️"
+                    "Resume"
                 },
                 short(&d.alias, 14)
             ),
@@ -110,7 +114,7 @@ async fn show_snmp_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
     if !pair.is_empty() {
         rows.push(pair);
     }
-    rows.push(vec![btn("🔄 Refresh", "menu_snmp")]);
+    rows.push(vec![btn("Refresh", "menu_snmp")]);
     rows.push(back_row());
     text.push_str("\nTombol alias = jeda/lanjutkan monitor (admin).");
     safe_edit(

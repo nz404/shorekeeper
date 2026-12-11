@@ -69,7 +69,7 @@ impl ProxmoxClient {
 
     pub async fn get_nodes_status(&self, clusters: &[PveCluster], admin_name: &str) -> String {
         if clusters.is_empty() {
-            return "⚠️ Belum ada cluster Proxmox.\nTambahkan via menu *Proxmox → Kelola Cluster*."
+            return "WARNING: Belum ada cluster Proxmox.\nTambahkan via menu *Proxmox / Kelola Cluster*."
                 .to_string();
         }
 
@@ -103,7 +103,7 @@ impl ProxmoxClient {
 
             let Some(nodes_json) = nodes_res else {
                 sections.push(format!(
-                    "❌ *{}* ({}): Tidak dapat dihubungi",
+                    "Error: *{}* ({}): Tidak dapat dihubungi",
                     cluster.name, cluster.host
                 ));
                 continue;
@@ -112,16 +112,16 @@ impl ProxmoxClient {
             let nodes_array = nodes_json.get("data").and_then(|d| d.as_array());
             let Some(nodes) = nodes_array else {
                 sections.push(format!(
-                    "❌ *{}* ({}): Respon data node tidak valid",
+                    "Error: *{}* ({}): Respon data node tidak valid",
                     cluster.name, cluster.host
                 ));
                 continue;
             };
 
             let label = if multi {
-                format!("📊 Cluster: *{}* ({})\n", cluster.name, cluster.host)
+                format!("Cluster: *{}* ({})\n", cluster.name, cluster.host)
             } else {
-                "📊 Status Cluster Proxmox:\n".to_string()
+                "Status Cluster Proxmox:\n".to_string()
             };
 
             let mut report = label;
@@ -150,14 +150,14 @@ impl ProxmoxClient {
                     .and_then(|s| s.as_str())
                     .unwrap_or("");
                 let is_online = node_status == "online";
-                let status_icon = if is_online {
-                    "✅ Online"
+                let status_label = if is_online {
+                    "UP: Online"
                 } else {
-                    "🔴 Offline"
+                    "DOWN: Offline"
                 };
 
-                report.push_str(&format!("\n🖥️ Node: {}\n", node_name.to_uppercase()));
-                report.push_str(&format!("├ Status: {status_icon}\n"));
+                report.push_str(&format!("\nNode: {}\n", node_name.to_uppercase()));
+                report.push_str(&format!("- Status: {status_label}\n"));
 
                 if let Some(s) = status_res.and_then(|v| v.get("data").cloned()) {
                     let cpu = s.get("cpu").and_then(|c| c.as_f64()).unwrap_or(0.0) * 100.0;
@@ -176,18 +176,18 @@ impl ProxmoxClient {
                     let uptime_days =
                         s.get("uptime").and_then(|u| u.as_f64()).unwrap_or(0.0) / 86400.0;
 
-                    report.push_str(&format!("├ CPU: {:.1}%\n", cpu));
-                    report.push_str(&format!("├ RAM: {:.2} / {:.2} GB\n", mem_used, mem_total));
-                    report.push_str(&format!("└ Uptime: {:.1} hari\n", uptime_days));
+                    report.push_str(&format!("- CPU: {:.1}%\n", cpu));
+                    report.push_str(&format!("- RAM: {:.2} / {:.2} GB\n", mem_used, mem_total));
+                    report.push_str(&format!("- Uptime: {:.1} hari\n", uptime_days));
                 } else {
-                    report.push_str("└ Detail status tidak dapat diambil\n");
+                    report.push_str("- Detail status tidak dapat diambil\n");
                 }
             }
             sections.push(report);
         }
 
         format!(
-            "{}\n\nSemua cluster terpantau, Kak {admin_name}. 🛡️",
+            "{}\n\nSemua cluster terpantau, Kak {admin_name}.",
             sections.join("\n\n")
         )
     }

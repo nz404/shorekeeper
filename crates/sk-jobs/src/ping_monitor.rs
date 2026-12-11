@@ -32,7 +32,7 @@ pub fn spawn_ping_monitor_job(
     admin_name: String,
     cancel: CancellationToken,
 ) {
-    info!("📡 Ping Monitor aktif | Interval: 60s");
+    info!("Ping Monitor aktif | Interval: 60s");
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(60));
         loop {
@@ -96,22 +96,17 @@ async fn format_ping_alert(
     is_up: bool,
     latency_ms: u32,
 ) -> String {
-    let icon = if is_up { "🟢" } else { "🔴" };
-    let status = if is_up { "PULIH" } else { "DOWN" };
-    let type_icon = if target.r#type == "http" {
-        "🌐"
-    } else {
-        "📡"
-    };
+    let status = if is_up { "UP" } else { "DOWN" };
+    let target_type = target.r#type.to_uppercase();
     let detail = if is_up {
-        format!("\n⚡ Latensi: {}ms", latency_ms)
+        format!("\nLatency: {}ms", latency_ms)
     } else {
-        "\n⏱️ Tidak merespons dalam 10 detik".to_string()
+        "\nNo response within 10 seconds".to_string()
     };
 
     let raw = format!(
-        "{} {}: {} {} ({}){}",
-        icon, status, type_icon, target.name, target.target, detail
+        "{}: {} {} ({}){}",
+        status, target_type, target.name, target.target, detail
     );
     let ctx = if is_up { "troubleshoot" } else { "alert" };
     wrap_with_sk_voice(ai, pool, admin_name, ctx, &raw, None).await

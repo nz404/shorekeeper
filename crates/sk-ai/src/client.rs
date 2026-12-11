@@ -51,6 +51,141 @@ pub struct AIService {
     base_urls: HashMap<&'static str, &'static str>,
 }
 
+fn extract_reply(body: &str) -> Result<String, String> {
+    let body = body.trim_start_matches('\u{feff}').trim();
+    if body.is_empty() {
+        return Err("Response body is empty; expected JSON or an SSE data stream.".to_string());
+    }
+
+    match serde_json::from_str::<serde_json::Value>(body) {
+        Ok(value) => {
+            if let Some(error) = value.get("error") {
+                let message = error
+                    .get("message")
+                    .and_then(|message| message.as_str())
+                    .unwrap_or_else(|| error.as_str().unwrap_or("Unknown API error"));
+                return Err(format!("API provider error: {}", message.trim()));
+            }
+
+            let content = value
+                .get("choices")
+                .and_then(|choices| choices.as_array())
+                .and_then(|choices| choices.first())
+                .and_then(|choice| choice.get("message"))
+                .and_then(|message| message.get("content"));
+
+            return Ok(match content {
+                Some(serde_json::Value::String(text)) => text.trim().to_string(),
+                Some(serde_json::Value::Array(parts)) => parts
+                    .iter()
+                    .filter_map(|part| part.get("text").and_then(|text| text.as_str()))
+                    .collect::<String>(),
+                _ => String::new(),
+            });
+        }
+        Err(normal_json_error) => {
+            let has_sse = body.lines().any(|line| line.trim().starts_with("data:"));
+            if !has_sse {
+                return Err(format!(
+                    "Response body is not valid JSON: {}",
+                    normal_json_error
+                ));
+            }
+        }
+    }
+
+    let mut reply = String::new();
+    for line in body.lines() {
+        let line = line.trim();
+        let Some(payload) = line.strip_prefix("data:") else {
+            continue;
+        };
+        let payload = payload.trim();
+        if payload.is_empty() || payload == "[DONE]" {
+            continue;
+        }
+
+        let value: serde_json::Value = match serde_json::from_str(payload) {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(format!("SSE data line is not valid JSON: {}", error));
+            }
+        };
+
+        if let Some(error) = value.get("error") {
+            let message = error
+                .get("message")
+                .and_then(|message| message.as_str())
+                .unwrap_or_else(|| error.as_str().unwrap_or("Unknown API error"));
+            return Err(format!("API provider error: {}", message.trim()));
+        }
+
+        if let Some(choice) = value
+            .get("choices")
+            .and_then(|choices| choices.as_array())
+            .and_then(|choices| choices.first())
+        {
+            let delta = choice
+                .get("delta")
+                .and_then(|delta| delta.get("content"))
+                .and_then(|content| content.as_str());
+            if let Some(delta) = delta {
+                reply.push_str(delta);
+                continue;
+            }
+
+            if let Some(message_content) = choice
+                .get("message")
+                .and_then(|message| message.get("content"))
+            {
+                match message_content {
+                    serde_json::Value::String(text) => reply.push_str(text),
+                    serde_json::Value::Array(parts) => {
+                        for part in parts {
+                            if let Some(text) = part.get("text").and_then(|text| text.as_str()) {
+                                reply.push_str(text);
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    Ok(reply)
+}
+
+fn redact_api_key(value: &str, api_key: &str) -> String {
+    if api_key.is_empty() {
+        value.to_string()
+    } else {
+        value.replace(api_key, "[REDACTED]")
+    }
+}
+
+fn response_snippet(body: &str, api_key: &str) -> String {
+    let safe_body = redact_api_key(body, api_key);
+    sk_config::truncate_utf8(&safe_body, 200).to_string()
+}
+
+fn format_parse_error(
+    status: reqwest::StatusCode,
+    content_type: &str,
+    endpoint: &str,
+    body: &str,
+    api_key: &str,
+    parse_error: &str,
+) -> String {
+    let endpoint = redact_api_key(endpoint, api_key);
+    let snippet = response_snippet(body, api_key);
+    let parse_error = redact_api_key(parse_error, api_key);
+    format!(
+        "HTTP {}, content-type: {}, endpoint: {}, body: {}. {} Make sure the Base URL is correct and ends with /v1. Likely causes: Base URL missing /v1; a reverse proxy or login/challenge page returning HTML with HTTP 200; wrong scheme or port (http vs https); the server answering with an SSE stream; wrong API key (401/403).",
+        status, content_type, endpoint, snippet, parse_error
+    )
+}
+
 impl AIService {
     pub fn new(config: Arc<AppConfig>) -> Self {
         let mut base_urls = HashMap::new();
@@ -205,6 +340,7 @@ impl AIService {
             "model": config.model,
             "messages": messages,
             "max_tokens": max_tokens,
+            "stream": false,
         });
 
         let res = self
@@ -212,39 +348,148 @@ impl AIService {
             .post(&endpoint)
             .header("Authorization", format!("Bearer {}", config.api_key))
             .header("Content-Type", "application/json")
+            .header("Accept", "application/json")
             .json(&body)
             .send()
             .await?;
 
         let status = res.status();
+        let content_type = res
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("unknown")
+            .to_string();
+
         if !status.is_success() {
             let err_text = res.text().await.unwrap_or_default();
+            let snippet = response_snippet(&err_text, &config.api_key);
+            let safe_endpoint = redact_api_key(&endpoint, &config.api_key);
             return Err(AiError::Api(format!(
-                "HTTP {} dari {}: {}",
-                status,
-                endpoint,
-                sk_config::truncate_utf8(&err_text, 300)
+                "HTTP {}, content-type: {}, endpoint: {}, body: {}",
+                status, content_type, safe_endpoint, snippet
             )));
         }
 
-        let resp_json: serde_json::Value = res.json().await?;
-        let content = resp_json
-            .get("choices")
-            .and_then(|c| c.as_array())
-            .and_then(|arr| arr.first())
-            .and_then(|item| item.get("message"))
-            .and_then(|msg| msg.get("content"))
-            .and_then(|c| c.as_str())
-            .unwrap_or("")
-            .trim()
-            .to_string();
+        let response_body = res.text().await?;
+        let content = match extract_reply(&response_body) {
+            Ok(content) => content,
+            Err(parse_error) => {
+                return Err(AiError::Api(format_parse_error(
+                    status,
+                    &content_type,
+                    &endpoint,
+                    &response_body,
+                    &config.api_key,
+                    &parse_error,
+                )));
+            }
+        };
 
         // Balasan kosong sebelumnya lolos sebagai Ok(""): bot tidak mengirim apa pun dan
         // percakapan kosong tersimpan ke riwayat.
         if content.is_empty() {
-            return Err(AiError::Api("AI mengembalikan respons kosong.".to_string()));
+            let snippet = response_snippet(&response_body, &config.api_key);
+            let safe_endpoint = redact_api_key(&endpoint, &config.api_key);
+            return Err(AiError::Api(format!(
+                "AI returned an empty reply. HTTP {}, content-type: {}, endpoint: {}, body: {}",
+                status, content_type, safe_endpoint, snippet
+            )));
         }
 
         Ok(content)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{extract_reply, format_parse_error};
+
+    #[test]
+    fn extract_plain_openai_json() {
+        let body = r#"{"choices":[{"message":{"content":"Hello from 9router"}}]}"#;
+        assert_eq!(extract_reply(body).unwrap(), "Hello from 9router");
+    }
+
+    #[test]
+    fn extract_content_part_array() {
+        let body = r#"{"choices":[{"message":{"content":[{"type":"text","text":"Hello "},{"type":"text","text":"world"}]}}]}"#;
+        assert_eq!(extract_reply(body).unwrap(), "Hello world");
+    }
+
+    #[test]
+    fn extract_sse_chunks_and_done() {
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"Hello \"}}]}\n\
+data: {\"choices\":[{\"delta\":{\"content\":\"from \"}}]}\n\
+data: {\"choices\":[{\"delta\":{\"content\":\"SSE\"}}]}\n\
+data: [DONE]";
+        assert_eq!(extract_reply(body).unwrap(), "Hello from SSE");
+    }
+
+    #[test]
+    fn extract_sse_final_non_delta_message() {
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"partial\"}}]}\n\
+data: {\"choices\":[{\"message\":{\"content\":\"final response\"}}]}";
+        assert_eq!(extract_reply(body).unwrap(), "partialfinal response");
+    }
+
+    #[test]
+    fn extract_error_object() {
+        let body = r#"{"error":{"message":"Invalid API key","type":"auth_error"}}"#;
+        assert_eq!(
+            extract_reply(body).unwrap_err(),
+            "API provider error: Invalid API key"
+        );
+    }
+
+    #[test]
+    fn extract_html_reports_not_valid_json() {
+        let body = "<!doctype html><html><body>Dashboard</body></html>";
+        let error = extract_reply(body).unwrap_err();
+        assert!(
+            error.contains("not valid JSON"),
+            "unexpected error: {error}"
+        );
+        assert_eq!(
+            error,
+            "Response body is not valid JSON: expected value at line 1 column 1"
+        );
+    }
+
+    #[test]
+    fn html_parse_error_includes_hint_and_body_prefix() {
+        let body = "<!doctype html><html><body>Dashboard</body></html>";
+        let parse_error = extract_reply(body).unwrap_err();
+        let error = format_parse_error(
+            reqwest::StatusCode::OK,
+            "text/html",
+            "https://router.example/v1/chat/completions",
+            body,
+            "",
+            &parse_error,
+        );
+
+        assert_eq!(
+            error,
+            "HTTP 200 OK, content-type: text/html, endpoint: https://router.example/v1/chat/completions, body: <!doctype html><html><body>Dashboard</body></html>. Response body is not valid JSON: expected value at line 1 column 1 Make sure the Base URL is correct and ends with /v1. Likely causes: Base URL missing /v1; a reverse proxy or login/challenge page returning HTML with HTTP 200; wrong scheme or port (http vs https); the server answering with an SSE stream; wrong API key (401/403)."
+        );
+    }
+
+    #[test]
+    fn extract_empty_body() {
+        let error = extract_reply("   ").unwrap_err();
+        assert!(error.contains("empty"));
+    }
+
+    #[test]
+    fn extract_bom_prefixed_json() {
+        let body = "\u{feff} {\"choices\":[{\"message\":{\"content\":\"BOM works\"}}]} ";
+        assert_eq!(extract_reply(body).unwrap(), "BOM works");
+    }
+
+    #[test]
+    fn extract_reasoning_content_null_returns_empty() {
+        let body = r#"{"choices":[{"message":{"content":null,"reasoning":"thinking"}}]}"#;
+        assert_eq!(extract_reply(body).unwrap(), "");
     }
 }

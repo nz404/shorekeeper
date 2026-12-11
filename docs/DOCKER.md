@@ -207,6 +207,13 @@ docker run --rm -i -v shorekeeper_backups:/data alpine \
 - **SNMP does not work:** verify connectivity, SNMP credentials, and the included `snmpget` dependency.
 - **Dashboard is empty:** ensure `web-public/` is present and rebuild the local image.
 - **Dashboard login works but chat does not connect:** enable **Websockets Support** in Nginx Proxy Manager.
+- **AI chat error: `error decoding response body`:** use an OpenAI-compatible Base URL ending in `/v1`. Likely causes include a missing `/v1`, a reverse proxy or login/challenge page returning HTML with HTTP 200, the wrong scheme or port (`http` vs `https`), an SSE stream, or a wrong API key (401/403). To diagnose from the container, open its console and run:
+
+  ```sh
+  curl -i <base_url>/chat/completions -H "Authorization: Bearer <key>" -H "Content-Type: application/json" -d '{"model":"<model>","messages":[{"role":"user","content":"hi"}],"stream":false}'
+  ```
+
+  HTML means the URL is wrong or a proxy page is being returned; JSON containing `choices` means the endpoint is healthy; `data:` lines indicate SSE; 401/403 indicates a key problem; connection refused or timeout indicates a network problem. Configure the provider through Telegram with `/ai_provider custom <base_url>`, `/ai_model <name>`, and `/ai_key <key>`, then test with the AI Config menu button. The model name must exactly match a name listed by the router. Database settings saved through the bot take priority over `AI_*` environment variables, so changing an environment variable alone will not override a saved setting.
 - **Wrong timezone:** set `TIMEZONE` to an IANA timezone such as `Asia/Jakarta`.
 
 ## Security

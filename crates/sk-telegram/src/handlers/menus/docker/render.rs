@@ -32,10 +32,7 @@ pub(super) async fn show_docker_servers(
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     let mut pair: Vec<InlineKeyboardButton> = Vec::new();
     for (i, a) in aliases.iter().enumerate() {
-        pair.push(btn(
-            format!("🖥 {}", short(&a.alias, 18)),
-            format!("dk_srv_{i}"),
-        ));
+        pair.push(btn(short(&a.alias, 18), format!("dk_srv_{i}")));
         if pair.len() == 2 {
             rows.push(std::mem::take(&mut pair));
         }
@@ -46,9 +43,9 @@ pub(super) async fn show_docker_servers(
     rows.push(back_row());
 
     let text = if aliases.is_empty() {
-        "🐳 Docker\n\nBelum ada alias SSH. Tambahkan lewat menu Alias SSH (/ssh_add)."
+        "Docker\n\nBelum ada alias SSH. Tambahkan lewat menu Alias SSH (/ssh_add)."
     } else {
-        "🐳 Docker\n\nPilih server:"
+        "Docker\n\nPilih server:"
     };
     safe_edit(
         bot,
@@ -68,13 +65,13 @@ pub(super) async fn show_docker_containers(
     state: &BotState,
     idx: usize,
 ) {
-    let back = InlineKeyboardMarkup::new(vec![vec![btn("⬅️ Server", "menu_docker")]]);
+    let back = InlineKeyboardMarkup::new(vec![vec![btn("Back", "menu_docker")]]);
     let Some((alias, cfg)) = server_by_index(state, idx).await else {
         safe_edit(
             bot,
             chat_id,
             message_id,
-            "❌ Server tidak ditemukan.",
+            "Error: Server tidak ditemukan.",
             None,
             Some(back),
         )
@@ -85,14 +82,14 @@ pub(super) async fn show_docker_containers(
     let result = DockerService::list_containers(&state.ssh, &cfg, &alias).await;
     if let Some(err) = result.error {
         let markup = InlineKeyboardMarkup::new(vec![vec![
-            btn("🔄 Coba lagi", format!("dk_srv_{idx}")),
-            btn("⬅️ Server", "menu_docker"),
+            btn("Refresh", format!("dk_srv_{idx}")),
+            btn("Back", "menu_docker"),
         ]]);
         safe_edit(
             bot,
             chat_id,
             message_id,
-            &limit(&format!("🐳 {alias}\n\n❌ {err}")),
+            &limit(&format!("{alias}\n\nError: {err}")),
             None,
             Some(markup),
         )
@@ -100,13 +97,13 @@ pub(super) async fn show_docker_containers(
         return;
     }
 
-    let mut text = format!("🐳 {} — {} container\n\n", alias, result.containers.len());
+    let mut text = format!("{} — {} container\n\n", alias, result.containers.len());
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     let mut pair: Vec<InlineKeyboardButton> = Vec::new();
     for c in result.containers.iter().take(30) {
         text.push_str(&format!(
-            "{} {} — {}\n",
-            if c.running { "🟢" } else { "🔴" },
+            "{}, {} — {}\n",
+            if c.running { "RUNNING" } else { "STOPPED" },
             short(&c.name, 30),
             short(&c.status, 30)
         ));
@@ -119,8 +116,8 @@ pub(super) async fn show_docker_containers(
         rows.push(pair);
     }
     rows.push(vec![
-        btn("🔄 Refresh", format!("dk_srv_{idx}")),
-        btn("⬅️ Server", "menu_docker"),
+        btn("Refresh", format!("dk_srv_{idx}")),
+        btn("Back", "menu_docker"),
     ]);
     safe_edit(
         bot,
@@ -141,13 +138,13 @@ pub(super) async fn show_docker_container(
     idx: usize,
     cid: &str,
 ) {
-    let back = InlineKeyboardMarkup::new(vec![vec![btn("⬅️ Daftar", format!("dk_srv_{idx}"))]]);
+    let back = InlineKeyboardMarkup::new(vec![vec![btn("Back", format!("dk_srv_{idx}"))]]);
     let Some((alias, cfg)) = server_by_index(state, idx).await else {
         safe_edit(
             bot,
             chat_id,
             message_id,
-            "❌ Server tidak ditemukan.",
+            "Error: Server tidak ditemukan.",
             None,
             Some(back),
         )
@@ -161,7 +158,7 @@ pub(super) async fn show_docker_container(
             bot,
             chat_id,
             message_id,
-            "❌ Container tidak ditemukan (mungkin sudah dihapus).",
+            "Error: Container tidak ditemukan (mungkin sudah dihapus).",
             None,
             Some(back),
         )
@@ -170,12 +167,12 @@ pub(super) async fn show_docker_container(
     };
 
     let text = limit(&format!(
-        "🐳 {}\n\nServer: {}\nID: {}\nImage: {}\nStatus: {} {}\nPorts: {}",
+        "{}\n\nServer: {}\nID: {}\nImage: {}\nStatus: {} {}\nPorts: {}",
         c.name,
         alias,
         c.id,
         c.image,
-        if c.running { "🟢" } else { "🔴" },
+        if c.running { "RUNNING" } else { "STOPPED" },
         c.status,
         if c.ports.is_empty() {
             "-"
@@ -184,13 +181,13 @@ pub(super) async fn show_docker_container(
         }
     ));
     let mut rows = vec![vec![
-        btn("▶️ Start", format!("dk_a_{idx}_start_{}", c.id)),
-        btn("⏹ Stop", format!("dk_a_{idx}_stop_{}", c.id)),
-        btn("🔁 Restart", format!("dk_a_{idx}_restart_{}", c.id)),
+        btn("Start", format!("dk_a_{idx}_start_{}", c.id)),
+        btn("Stop", format!("dk_a_{idx}_stop_{}", c.id)),
+        btn("Restart", format!("dk_a_{idx}_restart_{}", c.id)),
     ]];
     rows.push(vec![
-        btn("📋 Log", format!("dk_l_{idx}_{}", c.id)),
-        btn("⬅️ Daftar", format!("dk_srv_{idx}")),
+        btn("Logs", format!("dk_l_{idx}_{}", c.id)),
+        btn("Back", format!("dk_srv_{idx}")),
     ]);
     safe_edit(
         bot,

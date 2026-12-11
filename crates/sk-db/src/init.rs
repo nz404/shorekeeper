@@ -117,6 +117,6 @@ pub async fn init_database(pool: &MySqlPool) -> Result<(), DbError> {
         .execute(pool)
         .await;
 
-    info!("🛡️ Database Shorekeeper siap!");
+    info!("Database Shorekeeper siap!");
     Ok(())
 }

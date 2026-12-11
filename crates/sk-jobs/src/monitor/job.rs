@@ -35,7 +35,7 @@ pub fn spawn_monitor_job(
     cancel: CancellationToken,
 ) {
     info!(
-        "🛡️ Monitor aktif | Proxmox: setiap 60s | SSH: setiap {}s",
+        "Monitor aktif | Proxmox: setiap 60s | SSH: setiap {}s",
         config.monitoring.interval_ms / 1000
     );
 
@@ -90,11 +90,11 @@ pub fn spawn_monitor_job(
                                 let name = r.name.unwrap_or_else(|| id.clone());
                                 if let Some(prev) = last_status.get(&id) {
                                     if prev == "running" && status == "stopped" {
-                                        let msg = format!("⚠️ *VM/LXC {}* (ID: {}) offline!", name, id);
+                                        let msg = format!("WARNING: *VM/LXC {}* (ID: {}) offline!", name, id);
                                         send_alert_to_subscribers(&bot_p, &pool_p, &cfg_p.telegram.alert_chat_ids, &msg, Some(legacy_markdown())).await;
                                         up_p.record_event(&pool_p, &name, false).await;
                                     } else if prev == "stopped" && status == "running" {
-                                        let msg = format!("✅ *VM/LXC {}* (ID: {}) online kembali!", name, id);
+                                        let msg = format!("OK: *VM/LXC {}* (ID: {}) online kembali!", name, id);
                                         send_alert_to_subscribers(&bot_p, &pool_p, &cfg_p.telegram.alert_chat_ids, &msg, Some(legacy_markdown())).await;
                                         up_p.record_event(&pool_p, &name, true).await;
                                     }
@@ -173,26 +173,26 @@ pub fn spawn_monitor_job(
                     let mut alerts = Vec::new();
                     for m in &results {
                         if let Some(ref err) = m.error {
-                            alerts.push(format!("🔴 *{}* — {}", safe_report_text(&m.alias), safe_report_text(err)));
+                            alerts.push(format!("Error: *{}* — {}", safe_report_text(&m.alias), safe_report_text(err)));
                             continue;
                         }
                         let mut lines = Vec::new();
                         if m.cpu > config.monitoring.cpu_threshold as f64 {
-                            lines.push(format!("├ 🔥 CPU: `{:.1}%` (>{}%)", m.cpu, config.monitoring.cpu_threshold));
+                            lines.push(format!("- WARNING: CPU: `{:.1}%` (>{}%)", m.cpu, config.monitoring.cpu_threshold));
                         }
                         if m.ram_pct > config.monitoring.ram_threshold {
-                            lines.push(format!("├ 💾 RAM: `{}/{}MB ({}%)` (>{}%)", m.ram_used, m.ram_total, m.ram_pct, config.monitoring.ram_threshold));
+                            lines.push(format!("- WARNING: RAM: `{}/{}MB ({}%)` (>{}%)", m.ram_used, m.ram_total, m.ram_pct, config.monitoring.ram_threshold));
                         }
                         if let Some(ref derr) = m.disk_error {
-                            lines.push(format!("├ 💿 Disk: {}", derr));
+                            lines.push(format!("- Disk: {}", derr));
                         }
                         for d in &m.disks {
                             if d.used_pct > config.monitoring.disk_threshold as u32 {
-                                lines.push(format!("├ 💿 Disk `{}`: `{}%` (>{}%)", d.mount, d.used_pct, config.monitoring.disk_threshold));
+                                lines.push(format!("- WARNING: Disk `{}`: `{}%` (>{}%)", d.mount, d.used_pct, config.monitoring.disk_threshold));
                             }
                         }
                         if !lines.is_empty() {
-                            alerts.push(format!("⚠️ *{}*\n{}", safe_report_text(&m.alias), lines.join("\n")));
+                            alerts.push(format!("WARNING: *{}*\n{}", safe_report_text(&m.alias), lines.join("\n")));
                         }
                     }
 

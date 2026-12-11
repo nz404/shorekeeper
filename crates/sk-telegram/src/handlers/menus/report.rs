@@ -84,7 +84,7 @@ pub(super) async fn handle_text_command(
     if !is_admin(state, user_id) {
         bot.send_message(
             msg.chat.id,
-            "⛔ Hanya admin yang boleh mengubah jadwal laporan.",
+            "Error: Hanya admin yang boleh mengubah jadwal laporan.",
         )
         .await?;
         return Ok(true);
@@ -103,7 +103,7 @@ pub(super) async fn handle_text_command(
     let (Some((hour, minute)), true) = (parsed, session == "pagi" || session == "malam") else {
         bot.send_message(
             msg.chat.id,
-            format!("❌ Sesi atau jam tidak valid.\n{usage}"),
+            format!("Error: Sesi atau jam tidak valid.\n{usage}"),
         )
         .await?;
         return Ok(true);
@@ -126,7 +126,7 @@ pub(super) async fn handle_text_command(
     .await;
     bot.send_message(
         msg.chat.id,
-        format!("✅ Laporan {session} diatur ke {hour:02}:{minute:02}."),
+        format!("OK: Laporan {session} diatur ke {hour:02}:{minute:02}."),
     )
     .await?;
     Ok(true)
@@ -139,24 +139,24 @@ async fn show_report_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, sta
     };
     let label = |on: bool| if on { "aktif" } else { "nonaktif" };
     let text = format!(
-        "📋 Jadwal Laporan\n\n☀️ Pagi: {:02}:{:02} ({})\n🌙 Malam: {:02}:{:02} ({})\n\nUbah jam (admin): /jadwal <pagi|malam> <HH:MM>\nContoh: /jadwal pagi 08:30",
+        "Report Schedule\n\nMorning: {:02}:{:02} ({})\nEvening: {:02}:{:02} ({})\n\nUbah jam (admin): /jadwal <pagi|malam> <HH:MM>\nContoh: /jadwal pagi 08:30",
         pagi.hour, pagi.minute, label(pagi.enabled), malam.hour, malam.minute, label(malam.enabled)
     );
     let markup = InlineKeyboardMarkup::new(vec![
         vec![
             btn(
                 if pagi.enabled {
-                    "☀️ Matikan pagi"
+                    "Disable morning"
                 } else {
-                    "☀️ Aktifkan pagi"
+                    "Enable morning"
                 },
                 "rep_tg_pagi",
             ),
             btn(
                 if malam.enabled {
-                    "🌙 Matikan malam"
+                    "Disable evening"
                 } else {
-                    "🌙 Aktifkan malam"
+                    "Enable evening"
                 },
                 "rep_tg_malam",
             ),

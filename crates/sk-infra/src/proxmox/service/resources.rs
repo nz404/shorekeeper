@@ -135,16 +135,8 @@ impl ProxmoxClient {
             return Err(ProxmoxError::Api(err_text));
         }
 
-        let emoji = match action {
-            "start" => "▶️",
-            "stop" => "🛑",
-            "reboot" => "🔄",
-            _ => "⚡",
-        };
-
         Ok(format!(
-            "{} {} untuk {} ID {} berhasil dikirim ke node {}.",
-            emoji,
+            "OK: {} untuk {} ID {} berhasil dikirim ke node {}.",
             action.to_uppercase(),
             res_type.to_uppercase(),
             vmid,

@@ -138,7 +138,7 @@ pub async fn send_report_to_destinations(
     };
 
     if destinations.is_empty() {
-        warn!("⚠️ Laporan terjadwal tidak dikirim: belum ada tujuan laporan aktif.");
+        warn!("WARNING: Laporan terjadwal tidak dikirim: belum ada tujuan laporan aktif.");
         return;
     }
 
@@ -147,7 +147,7 @@ pub async fn send_report_to_destinations(
         if let Ok(cid) = dest.chat_id.parse::<i64>() {
             for (idx, part) in parts.iter().enumerate() {
                 let heading = if parts.len() > 1 {
-                    format!("📄 Laporan (bagian {}/{})\n", idx + 1, parts.len())
+                    format!("Laporan (bagian {}/{})\n", idx + 1, parts.len())
                 } else {
                     String::new()
                 };
@@ -202,7 +202,7 @@ pub async fn load_report_schedule(pool: &MySqlPool, schedules: &SharedReportSche
         }
     }
     info!(
-        "📋 Jadwal laporan: pagi {} {:02}:{:02}, malam {} {:02}:{:02}",
+        "Jadwal laporan: pagi {} {:02}:{:02}, malam {} {:02}:{:02}",
         if w.pagi.enabled { "aktif" } else { "nonaktif" },
         w.pagi.hour,
         w.pagi.minute,

@@ -28,7 +28,7 @@ pub(super) async fn handle_callback(
         "ping_check" => {
             let _ = bot
                 .answer_callback_query(qid)
-                .text("📡 Mengecek semua target...")
+                .text("INFO: Mengecek semua target...")
                 .await;
             if let Ok(targets) = sk_db::repo::ping::get_targets(&state.pool).await {
                 for target in targets {
@@ -65,7 +65,7 @@ pub(super) async fn handle_callback(
         let _ = bot
             .answer_callback_query(qid)
             .text(if ok {
-                "🗑️ Target dihapus."
+                "OK: Target dihapus."
             } else {
                 "Target tidak ditemukan."
             })
@@ -98,9 +98,9 @@ async fn show_ping_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
         .await
         .unwrap_or_default();
 
-    let mut text = String::from("📡 Ping Target\n\n");
+    let mut text = String::from("Ping Targets\n\n");
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
-    rows.push(vec![btn("🔄 Cek Sekarang", "ping_check")]);
+    rows.push(vec![btn("Check now", "ping_check")]);
 
     if targets.is_empty() {
         text.push_str("Belum ada target.\n");
@@ -113,15 +113,15 @@ async fn show_ping_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state
             .flatten();
         let line = match latest {
             Some(s) if s.is_up == 1 => match s.latency_ms {
-                Some(ms) => format!("🟢 {} — {} ms\n", short(&t.name, 40), ms),
-                None => format!("🟢 {} — up\n", short(&t.name, 40)),
+                Some(ms) => format!("UP {} — {} ms\n", short(&t.name, 40), ms),
+                None => format!("UP {} — up\n", short(&t.name, 40)),
             },
-            Some(_) => format!("🔴 {} — down\n", short(&t.name, 40)),
-            None => format!("⚪ {} — belum dicek\n", short(&t.name, 40)),
+            Some(_) => format!("DOWN {} — down\n", short(&t.name, 40)),
+            None => format!("UNKNOWN {} — belum dicek\n", short(&t.name, 40)),
         };
         text.push_str(&line);
         pair.push(btn(
-            format!("🗑 {}", short(&t.name, 18)),
+            format!("Delete {}", short(&t.name, 18)),
             format!("ping_del_{}", t.id),
         ));
         if pair.len() == 2 {
@@ -154,8 +154,11 @@ async fn ping_add(
     user_id: &str,
 ) -> ResponseResult<()> {
     if !is_admin(state, user_id) {
-        bot.send_message(msg.chat.id, "⛔ Hanya admin yang boleh menambah target.")
-            .await?;
+        bot.send_message(
+            msg.chat.id,
+            "Error: Hanya admin yang boleh menambah target.",
+        )
+        .await?;
         return Ok(());
     }
     let usage = "Format: /ping_add <http|ip> <nama> <target>\nContoh: /ping_add http Blog https://blog.example.com";
@@ -177,7 +180,8 @@ async fn ping_add(
         return Ok(());
     }
     if let Some(err) = PingChecker::validate_input(&name, &target_type, target) {
-        bot.send_message(msg.chat.id, format!("❌ {err}")).await?;
+        bot.send_message(msg.chat.id, format!("Error: {err}"))
+            .await?;
         return Ok(());
     }
 
@@ -187,20 +191,20 @@ async fn ping_add(
             let _ = sk_db::repo::ping::save_status(&state.pool, id, r.is_up, r.latency_ms).await;
             let status = if r.is_up {
                 match r.latency_ms {
-                    Some(ms) => format!("🟢 up ({ms} ms)"),
-                    None => "🟢 up".to_string(),
+                    Some(ms) => format!("UP ({ms} ms)"),
+                    None => "UP".to_string(),
                 }
             } else {
-                "🔴 down".to_string()
+                "DOWN".to_string()
             };
             bot.send_message(
                 msg.chat.id,
-                format!("✅ Target ditambahkan: {name}\n{status}"),
+                format!("OK: Target ditambahkan: {name}\n{status}"),
             )
             .await?;
         }
         Err(e) => {
-            bot.send_message(msg.chat.id, format!("❌ Gagal menyimpan target: {e}"))
+            bot.send_message(msg.chat.id, format!("Failed: Gagal menyimpan target: {e}"))
                 .await?;
         }
     }

@@ -91,7 +91,7 @@ async fn notify_scheduled_run(bot: Bot, pool: MySqlPool, chat_id: i64, run_id: S
                         .unwrap_or_else(|| "(tidak ada output)".to_string());
                     let short = sk_config::truncate_utf8(&out, 3000);
                     let msg = format!(
-                        "SSH maintenance terjadwal {} · {}\n{}",
+                        "SSH maintenance terjadwal {} — {}\n{}",
                         if run.status == "success" {
                             "BERHASIL"
                         } else {

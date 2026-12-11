@@ -167,7 +167,7 @@ async fn main() -> anyhow::Result<()> {
         }
     });
 
-    info!("SK Aktif & Modular! 🚀");
+    info!("SK Aktif & Modular!");
 
     tokio::signal::ctrl_c().await?;
     info!("Menerima sinyal shutdown, menghentikan Shorekeeper...");

@@ -31,7 +31,7 @@ pub(super) async fn handle_callback(
             }
             let _ = bot
                 .answer_callback_query(qid)
-                .text("🧪 Menguji koneksi AI...")
+                .text("INFO: Menguji koneksi AI...")
                 .await;
             let messages = vec![sk_ai::client::ChatMessage {
                 role: "user".to_string(),
@@ -40,15 +40,15 @@ pub(super) async fn handle_callback(
             let result = state.ai.chat_completion(&state.pool, &messages, 16).await;
             let text = match result {
                 Ok(reply) => format!(
-                    "✅ Koneksi AI berhasil.\nBalasan: {}",
+                    "OK: Koneksi AI berhasil.\nBalasan: {}",
                     crate::handlers::menus::ui::short(reply.trim(), 100)
                 ),
                 Err(e) => format!(
-                    "❌ Koneksi AI gagal:\n{}",
+                    "Failed: Koneksi AI gagal:\n{}",
                     crate::handlers::menus::ui::short(&e.to_string(), 600)
                 ),
             };
-            let markup = InlineKeyboardMarkup::new(vec![vec![btn("⬅️ Konfigurasi AI", "menu_ai")]]);
+            let markup = InlineKeyboardMarkup::new(vec![vec![btn("Back", "menu_ai")]]);
             safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;
             true
         }
@@ -81,24 +81,22 @@ pub(super) async fn handle_text_command(
 
 async fn show_ai_menu(bot: &Bot, chat_id: ChatId, message_id: MessageId, state: &BotState) {
     let markup = InlineKeyboardMarkup::new(vec![
-        vec![
-            btn("🧪 Tes koneksi", "ai_test"),
-            btn("🔄 Refresh", "menu_ai"),
-        ],
+        vec![btn("Check now", "ai_test")],
+        vec![btn("Refresh", "menu_ai")],
         back_row(),
     ]);
     let providers = state.ai.known_providers().join(", ");
     let text = match state.ai.get_status(&state.pool).await {
         Ok(s) => format!(
-            "🤖 Konfigurasi AI\n\nProvider: {}\nModel: {}\nBase URL: {}\nAPI key: {}\nSumber: {}\n\nUbah (admin):\n/ai_provider <provider> [base_url]\n/ai_model <nama-model>\n/ai_key <api-key> (pesan otomatis dihapus)\n\nProvider bawaan: {}, custom (wajib base_url)",
+            "Konfigurasi AI\n\nProvider: {}\nModel: {}\nBase URL: {}\nAPI key: {}\nSumber: {}\n\nUbah (admin):\n/ai_provider <provider> [base_url]\n/ai_model <nama-model>\n/ai_key <api-key> (pesan otomatis dihapus)\n\nProvider bawaan: {}, custom (wajib base_url)",
             s.provider,
             s.model,
             s.base_url,
-            if s.configured { "tersedia ✅" } else { "belum lengkap ⚠️" },
+            if s.configured { "OK: tersedia" } else { "WARN: belum lengkap" },
             s.source,
             providers
         ),
-        Err(e) => format!("🤖 Konfigurasi AI\n\n❌ {e}"),
+        Err(e) => format!("Konfigurasi AI\n\nError: {e}"),
     };
     safe_edit(bot, chat_id, message_id, &limit(&text), None, Some(markup)).await;
 }
@@ -124,7 +122,7 @@ async fn ai_command(
     if !is_admin(state, user_id) {
         bot.send_message(
             msg.chat.id,
-            "⛔ Hanya admin yang boleh mengubah konfigurasi AI.",
+            "Error: Hanya admin yang boleh mengubah konfigurasi AI.",
         )
         .await?;
         return Ok(());
@@ -142,8 +140,8 @@ async fn ai_command(
                     .to_string()
             } else {
                 match save("ai_model", rest.to_string()).await {
-                    Ok(_) => format!("✅ Model AI diatur ke {rest}."),
-                    Err(e) => format!("❌ Gagal menyimpan: {e}"),
+                    Ok(_) => format!("OK: Model AI diatur ke {rest}."),
+                    Err(e) => format!("Failed: Gagal menyimpan: {e}"),
                 }
             }
         }
@@ -152,8 +150,8 @@ async fn ai_command(
                 "Format: /ai_key <api-key> (tanpa spasi, minimal 8 karakter)".to_string()
             } else {
                 match save("ai_api_key", rest.to_string()).await {
-                    Ok(_) => "✅ API key AI disimpan (pesanmu sudah dihapus).".to_string(),
-                    Err(e) => format!("❌ Gagal menyimpan: {e}"),
+                    Ok(_) => "OK: API key AI disimpan (pesanmu sudah dihapus).".to_string(),
+                    Err(e) => format!("Failed: Gagal menyimpan: {e}"),
                 }
             }
         }
@@ -177,10 +175,44 @@ async fn ai_command(
             } else {
                 // base_url kosong = pakai URL bawaan provider.
                 let a = save("ai_provider", provider.clone()).await;
-                let b = save("ai_base_url", base_url).await;
+                let b = save("ai_base_url", base_url.clone()).await;
                 match (a, b) {
-                    (Ok(_), Ok(_)) => format!("✅ Provider AI diatur ke {provider}. Pastikan model dan API key sesuai provider ini."),
-                    _ => "❌ Gagal menyimpan konfigurasi.".to_string(),
+                    (Ok(_), Ok(_)) => {
+                        let mut reply =
+                            format!("OK: Provider AI diatur ke {provider}. Pastikan model dan API key sesuai provider ini.");
+                        if !base_url.is_empty() {
+                            let after_scheme = base_url
+                                .split_once("://")
+                                .map(|(_, rest)| rest)
+                                .unwrap_or(base_url.as_str());
+                            let path = after_scheme
+                                .find('/')
+                                .map(|index| &after_scheme[index..])
+                                .unwrap_or("");
+                            let path = path
+                                .split(['?', '#'])
+                                .next()
+                                .unwrap_or("")
+                                .trim_end_matches('/');
+                            let versioned = path
+                                .rsplit('/')
+                                .next()
+                                .map(|segment| {
+                                    segment.len() > 1
+                                        && segment.starts_with('v')
+                                        && segment[1..]
+                                            .chars()
+                                            .next()
+                                            .is_some_and(|c| c.is_ascii_digit())
+                                })
+                                .unwrap_or(false);
+                            if !versioned {
+                                reply.push_str("\nWARNING: Base URL should end with /v1 or another versioned API path.");
+                            }
+                        }
+                        reply
+                    }
+                    _ => "Failed: Gagal menyimpan konfigurasi.".to_string(),
                 }
             }
         }

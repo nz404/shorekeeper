@@ -33,12 +33,12 @@ pub(super) async fn handle_callback(
         match sk_db::repo::note::get_note_by_id(&state.pool, id, uid).await {
             Ok(Some(note)) => {
                 let text = limit(&format!(
-                    "📝 #{} — {}\nTag: {}\n\n{}",
+                    "Notes #{} — {}\nTag: {}\n\n{}",
                     note.id, note.title, note.tag, note.content
                 ));
                 let markup = InlineKeyboardMarkup::new(vec![vec![
-                    btn("🗑 Hapus", format!("note_del_{}", note.id)),
-                    btn("⬅️ Notes", "menu_notes"),
+                    btn("Delete", format!("note_del_{}", note.id)),
+                    btn("Back", "menu_notes"),
                 ]]);
                 safe_edit(bot, chat_id, message_id, &text, None, Some(markup)).await;
             }
@@ -58,7 +58,7 @@ pub(super) async fn handle_callback(
         let _ = bot
             .answer_callback_query(qid)
             .text(if ok {
-                "🗑️ Catatan dihapus."
+                "OK: Catatan dihapus."
             } else {
                 "Catatan tidak ditemukan."
             })
@@ -104,11 +104,11 @@ pub(super) async fn handle_text_command(
             }
             match sk_db::repo::note::add_note(&state.pool, uid, title, content, "general").await {
                 Ok(id) => {
-                    bot.send_message(msg.chat.id, format!("✅ Catatan #{id} disimpan."))
+                    bot.send_message(msg.chat.id, format!("OK: Catatan #{id} disimpan."))
                         .await?
                 }
                 Err(e) => {
-                    bot.send_message(msg.chat.id, format!("❌ Gagal menyimpan catatan: {e}"))
+                    bot.send_message(msg.chat.id, format!("Failed: Gagal menyimpan catatan: {e}"))
                         .await?
                 }
             };
@@ -126,7 +126,7 @@ pub(super) async fn handle_text_command(
             let text = if notes.is_empty() {
                 "Tidak ada catatan yang cocok.".to_string()
             } else {
-                let mut text = format!("🔎 {} catatan ditemukan:\n\n", notes.len());
+                let mut text = format!("{} catatan ditemukan:\n\n", notes.len());
                 for note in notes.iter().take(15) {
                     text.push_str(&format!(
                         "#{} [{}] {}\n",
@@ -135,7 +135,7 @@ pub(super) async fn handle_text_command(
                         short(&note.title, 60)
                     ));
                 }
-                text.push_str("\nBuka lewat menu 📝 Notes.");
+                text.push_str("\nBuka lewat menu Notes.");
                 text
             };
             bot.send_message(msg.chat.id, limit(&text)).await?;
@@ -157,7 +157,7 @@ async fn show_notes_menu(
         .await
         .unwrap_or_default();
 
-    let mut text = String::from("📝 Catatan\n\n");
+    let mut text = String::from("Notes\n\n");
     let mut rows: Vec<Vec<InlineKeyboardButton>> = Vec::new();
     if notes.is_empty() {
         text.push_str("Belum ada catatan.\n");

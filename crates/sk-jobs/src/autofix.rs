@@ -207,10 +207,10 @@ pub async fn create_pending_fix(
         );
     }
 
-    let severity_icon = if issue.severity == "critical" {
-        "🚨"
+    let severity_label = if issue.severity == "critical" {
+        "CRITICAL"
     } else {
-        "⚠️"
+        "WARNING"
     };
     let cmd_preview = commands
         .iter()
@@ -227,13 +227,13 @@ pub async fn create_pending_fix(
     // Teks polos: analisis dari AI dan perintah shell penuh karakter spesial Markdown
     // (_ * ` . - ( ) dll) sehingga parse_mode apa pun rawan ditolak Telegram.
     let msg = format!(
-        "{} Deteksi Masalah — {}\n\n{}\n\nRencana perbaikan:\n{}{}\n\nIzinkan SK mengeksekusi perbaikan ini?",
-        severity_icon, issue.alias, analysis, cmd_preview, extra_lines
+        "{}: Deteksi Masalah — {}\n\n{}\n\nRencana perbaikan:\n{}{}\n\nIzinkan SK mengeksekusi perbaikan ini?",
+        severity_label, issue.alias, analysis, cmd_preview, extra_lines
     );
 
     let keyboard = InlineKeyboardMarkup::default().append_row(vec![
-        InlineKeyboardButton::callback("✅ Izinkan SK Fix", format!("autofix_approve_{}", fix_id)),
-        InlineKeyboardButton::callback("❌ Tolak", format!("autofix_reject_{}", fix_id)),
+        InlineKeyboardButton::callback("Confirm", format!("autofix_approve_{}", fix_id)),
+        InlineKeyboardButton::callback("Cancel", format!("autofix_reject_{}", fix_id)),
     ]);
 
     if let Err(e) = bot
